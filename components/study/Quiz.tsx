@@ -73,21 +73,29 @@ function Ask({ deck, card: q, run, onNext }: { deck: Deck; card: Card; run: Run;
   function submit(e: FormEvent) {
     e.preventDefault();
     const value = input.current?.value.trim() ?? "";
-    if (value) { setError(""); return answer(value); }
+    if (value) {
+      setError("");
+      // Puts a phone's keyboard away, so the result isn't hidden behind it.
+      input.current?.blur();
+      return answer(value);
+    }
     setError("Type an answer first.");
     input.current?.focus();
   }
 
   // 1 to 4 pick an answer, and Enter goes on after it, so a quiz needs no mouse
-  // (ark, 2026-12-16). Shortcuts like Ctrl+1 are left alone. Holding Enter doesn't
+  // (ark, 2026-12-16). Typing goes to the answer box even after a click elsewhere
+  // took the focus away. Shortcuts like Ctrl+1 are left alone. Holding Enter doesn't
   // skip ahead, and a focused button or open pop-up keeps its own Enter.
   const next = () => onNext([...run.right, right]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.repeat || e.ctrlKey || e.altKey || e.metaKey || document.querySelector("dialog[open]")) return;
       if (q.kind === "choice" && /^[1-9]$/.test(e.key)) return list.current?.querySelectorAll("button")[Number(e.key) - 1]?.click();
+      if (e.target instanceof Element && e.target.closest("a, input:not([readonly]), button:not(:disabled)")) return;
+      // Focusing now, while the key is still going down, lets its letter land in the box.
+      if (q.kind === "typed" && !done && e.key.length === 1) return input.current?.focus();
       if (!done || e.key !== "Enter") return;
-      if (e.target instanceof Element && e.target.closest("a, button:not(:disabled)")) return;
       e.preventDefault();
       next();
     };
@@ -112,7 +120,7 @@ function Ask({ deck, card: q, run, onNext }: { deck: Deck; card: Card; run: Run;
       ) : (
         <form onSubmit={submit} noValidate>
           <label className="field" htmlFor="typed">Your answer</label>
-          <input id="typed" ref={input} type="text" autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="Type it here" readOnly={done} aria-invalid={!!error} aria-describedby="typed-error" />
+          <input id="typed" ref={input} type="text" autoFocus autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="Type it here" readOnly={done} aria-invalid={!!error} aria-describedby="typed-error" />
           <p id="typed-error" className="error" role="alert">{error}</p>
           {!done && <div className="quiz-action"><button className="primary">Check Answer</button></div>}
         </form>
