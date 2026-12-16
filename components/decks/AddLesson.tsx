@@ -14,7 +14,7 @@ type Problem = { field: "title" | "text" | "send"; message: string };
 
 const styles = [{ value: "both", label: "Both" }, { value: "choice", label: "Multiple choice" }, { value: "typed", label: "Type the answer" }];
 
-const start: Progress = { step: "read", drafted: 0, expect: 0, waiting: false };
+const start: Progress = { step: "read", drafted: 0, expect: 0, words: 0, reading: false, waiting: false };
 
 export function AddLesson({ hasServerKey, onMessage }: { hasServerKey: boolean; onMessage: (message: string) => void }) {
   const [problem, setProblem] = useState<Problem>();

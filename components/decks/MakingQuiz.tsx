@@ -44,6 +44,8 @@ export function MakingQuiz({ progress }: { progress: Progress }) {
     react("poke");
   }
   const turn = Math.floor(seconds / 7);
+  const { drafted, words, reading, step } = progress;
+  const soFar = step === "read" && words > 0 ? `${words.toLocaleString("en-US")} words read` : `${drafted > 0 ? `${count(drafted, "question")} so far` : "Looking for every fact"}${reading && step === "write" ? ", still reading pictures" : ""}`;
   const mood = MOODS[(turn + pokes) % MOODS.length];
 
   return (
@@ -57,7 +59,7 @@ export function MakingQuiz({ progress }: { progress: Progress }) {
         {progress.drafted > 0 && <span className="making-card" key={progress.drafted} aria-hidden="true">?</span>}
       </div>
       <h2 role="status">{progress.waiting ? "Gemini is busy. Trying again soon" : TITLES[progress.step]}</h2>
-      <p className="muted">{progress.drafted > 0 ? `${count(progress.drafted, "question")} so far` : "Looking for every fact"}<span aria-hidden="true"> · {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}</span></p>
+      <p className="muted">{soFar}<span aria-hidden="true"> · {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}</span></p>
       <div className="making-bar"><i style={{ transform: `translateX(${(furthest.current - 1) * 100}%)` }} /></div>
       <p className="making-tip" key={turn}>{TIPS[turn % TIPS.length]}</p>
       <p className="muted small">Long lessons can take a few minutes, so keep this page open.</p>

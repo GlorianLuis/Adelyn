@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readLines, share, type Progress } from "../lib/quiz/progress.ts";
 
 test("reads lines however the network cuts them up", async () => {
-  const p = (drafted: number): Progress => ({ step: "write", drafted, expect: 4, waiting: false });
+  const p = (drafted: number): Progress => ({ step: "write", drafted, expect: 4, words: 0, reading: false, waiting: false });
   const bytes = new TextEncoder().encode([{ progress: p(1) }, { progress: p(2) }, { error: "señor ✓" }].map((l) => JSON.stringify(l)).join("\n"));
   for (const size of [1, 7, 1000]) {
     const seen: number[] = [];
@@ -13,8 +13,8 @@ test("reads lines however the network cuts them up", async () => {
   }
 });
 test("the bar moves forward and stops short of full", () => {
-  const at = (step: Progress["step"], drafted: number) => share({ step, drafted, expect: 10, waiting: false });
-  const all = [at("read", 0), at("write", 0), at("write", 5), at("write", 99), at("check", 99)];
+  const at = (step: Progress["step"], drafted: number) => share({ step, drafted, expect: 10, words: step === "read" ? drafted : 0, reading: false, waiting: false });
+  const all = [at("read", 0), at("read", 900), at("write", 0), at("write", 5), at("write", 99), at("check", 99)];
   assert.deepEqual(all, [...all].sort((a, b) => a - b));
   assert.ok(all.at(-1)! < 1);
 });

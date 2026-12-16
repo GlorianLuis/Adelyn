@@ -1,7 +1,7 @@
 import type { Question } from "./types.ts";
 
-/** What the server is doing while a quiz is made. "expect" is a rough guess at how many questions there will be. */
-export type Progress = { step: "read" | "write" | "check"; drafted: number; expect: number; waiting: boolean };
+/** What the server is doing while a quiz is made. "expect" is a rough guess at how many questions there will be, "words" is how many were read from pictures, and "reading" says if that is still going. */
+export type Progress = { step: "read" | "write" | "check"; drafted: number; expect: number; words: number; reading: boolean; waiting: boolean };
 /** The answer to /api/quiz comes as one of these per line: progress, then a result or an error. */
 export type QuizLine = { progress: Progress } | { questions: Question[]; partial: boolean } | { error: string; needsKey?: boolean };
 
@@ -25,7 +25,7 @@ export async function readLines(body: ReadableStream<Uint8Array>, onProgress: (p
 }
 
 /** How full the bar should be, from 0 to 1. It never claims to be finished. */
-export function share({ step, drafted, expect }: Progress) {
-  if (step === "read") return 0.06;
-  return step === "check" ? 0.92 : 0.1 + 0.78 * Math.min(1, drafted / Math.max(1, expect));
+export function share({ step, drafted, expect, words }: Progress) {
+  if (step === "read") return 0.04 + 0.14 * (1 - Math.exp(-words / 600));
+  return step === "check" ? 0.92 : 0.18 + 0.7 * Math.min(1, drafted / Math.max(1, expect));
 }

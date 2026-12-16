@@ -37,3 +37,16 @@ test("says so when a part fails, and fails when all do", async () => {
   assert.ok(partial && questions.length > 0 && questions.length < 400);
   await assert.rejects(coverLesson(lesson(5), "both", async () => { throw new Error("x"); }));
 });
+test("writes from the text without waiting for the pictures, then covers those too", async () => {
+  let ready = (_: string) => {};
+  const asked: number[][] = [];
+  const later = new Promise<string>((done) => { ready = done; });
+  const { questions, partial } = await coverLesson(lesson(5), "both", async (text) => {
+    asked.push(numbers(text));
+    if (asked.length === 1) ready(fact(90));
+    return numbers(text).map(ask);
+  }, undefined, later);
+  assert.deepEqual(asked, [[0, 1, 2, 3, 4], [90]]);
+  assert.equal(questions.length, 6);
+  assert.ok(!partial);
+});

@@ -30,10 +30,14 @@ type Write = (text: string, style: Style, leftovers: boolean) => Promise<unknown
 
 /**
  * Asks about every part of the lesson, then goes back once for the lines that
- * were missed. "partial" means a part failed, so coverage is not complete.
+ * were missed. "later" is text still being read from pictures, so the rest of
+ * the lesson doesn't wait for it. "partial" means a part failed, so coverage is not complete.
  */
-export async function coverLesson(lesson: string, style: Style, write: Write, onCheck = () => {}) {
-  const results = await Promise.allSettled(sections(lesson).map((part) => write(part, style, false)));
+export async function coverLesson(lesson: string, style: Style, write: Write, onCheck = () => {}, later: Promise<string> = Promise.resolve("")) {
+  const ask = (text: string) => Promise.allSettled(sections(text).map((part) => write(part, style, false)));
+  const [first, [extra, second]] = await Promise.all([ask(lesson), later.then(async (text) => [text, await ask(text)] as const)]);
+  if (extra) lesson = `${lesson}\n\n${extra}`;
+  const results = [...first, ...second];
   const raw = results.flatMap((r) => (r.status === "fulfilled" && Array.isArray(r.value) ? r.value : []));
   const failed = results.find((r) => r.status === "rejected");
   if (failed && !raw.length) throw failed.reason;
