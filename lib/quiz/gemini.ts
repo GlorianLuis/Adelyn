@@ -6,6 +6,15 @@ const client = () => new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 const RETRY_AFTER = Number(process.env.GEMINI_RETRY_MS) || 40_000;
 
+/** The free tier limits requests per minute, so a refused request waits once and tries again. */
+async function withRetry<T>(ask: () => Promise<T>) {
+  return ask().catch(async (error) => {
+    if (error?.status !== 429 && error?.status !== 503) throw error;
+    await new Promise((done) => setTimeout(done, RETRY_AFTER));
+    return ask();
+  });
+}
+
 const schema = {
   type: "array",
   items: {
@@ -29,7 +38,7 @@ const kinds: Record<Style, string> = {
 };
 
 export async function writeQuestions(lesson: string, style: Style, leftovers: boolean): Promise<unknown> {
-  const ask = () => client().models.generateContent({
+  const result = await withRetry(() => client().models.generateContent({
     model: model(),
     contents: `<lesson>\n${lesson}\n</lesson>`,
     config: {
@@ -50,24 +59,23 @@ Rules:
 - Cover everything. Go through the lesson line by line and write one question for every separate fact, name, date, number, term, definition, cause, step and list item. There is no limit on how many. Do not stop early or pick only the main ideas.
 - Skip page numbers, headings, instructions and anything that is not a fact to learn.${leftovers ? "\n- These lines were missed the first time. Skip any line that does not make sense by itself." : ""}`,
     },
-  });
-  // The free tier limits requests per minute, so wait once and try again.
-  const result = await ask().catch(async (error) => {
-    if (error?.status !== 429 && error?.status !== 503) throw error;
-    await new Promise((done) => setTimeout(done, RETRY_AFTER));
-    return ask();
-  });
+  }));
   return JSON.parse(result.text ?? "[]");
 }
 
-/** Reads the words in a photo or scanned PDF. */
-export async function readPicture(data: string, mimeType: string) {
-  const result = await client().models.generateContent({
+export type Attachment = { data: string; mimeType: string };
+const COPY = "word for word, in reading order. Keep labels next to what they describe, and put each table row on one line. Do not summarize, explain, correct or add anything. If there is no text, reply with nothing.";
+
+/** Reads the words in photos, scans and diagrams. "picturesOnly" skips a PDF's normal text, which is read without AI. */
+export async function readPictures(files: Attachment[], picturesOnly: boolean) {
+  const result = await withRetry(() => client().models.generateContent({
     model: model(),
     contents: [{ role: "user", parts: [
-      { inlineData: { data, mimeType } },
-      { text: "Copy out all the text in this file, word for word, in reading order. Do not summarize, correct or add anything. If there is no text, reply with nothing." },
+      ...files.map((inlineData) => ({ inlineData })),
+      { text: picturesOnly
+        ? `Copy out only the text that appears inside pictures, diagrams, charts and scanned pages of this file, ${COPY} Leave out the normal typed text.`
+        : `Copy out all the text in ${files.length > 1 ? "these files" : "this file"}, ${COPY}` },
     ] }],
-  });
+  }));
   return result.text?.trim() ?? "";
 }

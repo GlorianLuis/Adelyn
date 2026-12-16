@@ -3,13 +3,13 @@ import assert from "node:assert/strict";
 import type { Deck, Shared } from "../lib/decks/types.ts";
 import { isShared, merge } from "../lib/sync/merge.ts";
 
-const deck = (id: string, more: Partial<Deck> = {}): Deck => ({ id, name: id, color: "#fff", createdAt: 1, progressAt: 0, sessions: [],
-  questions: [{ kind: "typed", question: "q", answer: "a", accepted: [], wrong: [], quote: "q a" }], ...more });
+const deck = (id: string, more: Partial<Deck> = {}): Deck => ({ id, name: id, color: "#fff", nameAt: 0, removed: [], review: {}, createdAt: 1, progressAt: 0, sessions: [],
+  questions: [{ id: "q1", changedAt: 0, kind: "typed", question: "q", answer: "a", accepted: [], wrong: [], quote: "q a" }], ...more });
 const side = (more: Partial<Shared> = {}): Shared => ({ decks: [], deleted: [], profile: { name: "Adelyn", goal: 10, changedAt: 0 },
   streakDays: [], today: "2026-12-16", answered: {}, readNotices: [], ...more });
 const s = (id: string, when = "2026-12-16") => ({ id, when, right: 1, of: 1 });
 
-const phone = side({ decks: [deck("bio", { sessions: [s("1")], progress: [true], progressAt: 5 }), deck("new", { createdAt: 9 })], answered: { phone: 6 }, streakDays: ["2026-12-15"] });
+const phone = side({ decks: [deck("bio", { sessions: [s("1")], progress: { ids: ["q1", "q2"], right: [true] }, progressAt: 5 }), deck("new", { createdAt: 9 })], answered: { phone: 6 }, streakDays: ["2026-12-15"] });
 const laptop = side({ decks: [deck("bio", { sessions: [s("2")], progressAt: 8 }), deck("old")], deleted: ["old"], answered: { laptop: 4 }, profile: { name: "Addie", goal: 10, changedAt: 3 } });
 
 test("keeps both devices' decks and sessions, newest first", () => {
@@ -34,4 +34,15 @@ test("order and repeats do not matter", () => {
 test("rejects damaged data", () => {
   assert.ok(isShared(phone));
   for (const bad of [null, [], {}, { ...phone, decks: [{ id: "x" }] }, { ...phone, answered: null }]) assert.ok(!isShared(bad));
+});
+test("joins question edits, deletions, names and reviews from both sides", () => {
+  const card = (id: string, changedAt = 0, question = "q") => ({ ...deck("x").questions[0], id, changedAt, question });
+  const a = side({ decks: [deck("bio", { name: "New name", nameAt: 5, questions: [card("1", 9, "fixed"), card("2"), card("3")], review: { 1: { box: 2, due: "2026-12-20", at: 4 } } })] });
+  const b = side({ decks: [deck("bio", { questions: [card("1"), card("3")], removed: ["2"], review: { 1: { box: 0, due: "2026-12-16", at: 7 } }, sessions: [s("1")] })] });
+  for (const m of [merge(a, b), merge(b, a)]) {
+    const [d] = m.decks;
+    assert.equal(d.name, "New name");
+    assert.deepEqual(d.questions.map((q) => [q.id, q.question]), [["1", "fixed"], ["3", "q"]]);
+    assert.equal(d.review[1].box, 0);
+  }
 });

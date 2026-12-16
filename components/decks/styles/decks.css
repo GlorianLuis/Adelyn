@@ -14,7 +14,19 @@
 .sessions li { display: flex; justify-content: space-between; padding: 16px 0; border-top: 1px solid var(--line); }
 .sessions li:last-child { padding-bottom: 0; }
 .sessions strong { color: var(--brand-text); }
-.delete { margin-top: 16px; color: var(--bad); }
+.cards { margin-top: 16px; padding: 24px 24px 8px; border-radius: 28px; }
+.cards ul { margin-top: 12px; }
+.cards li { border-top: 1px solid var(--line); content-visibility: auto; contain-intrinsic-size: auto 80px; }
+.cards li button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 14px 0; text-align: left; }
+.cards li button > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.cards li button:hover strong { color: var(--brand-text); }
+.cards li strong { display: block; font-weight: 600; }
+.cards li svg { color: var(--muted); }
+.card-when { flex: none; max-width: 112px; text-align: right; }
+.card-delete { margin-right: auto; color: var(--bad); }
+.deck-actions { display: flex; justify-content: space-between; margin-top: 16px; }
+.delete { color: var(--bad); }
+.file-names { margin: 8px 0; overflow-wrap: anywhere; }
 .center { margin-top: 32px; text-align: center; }
 .making { padding: 48px 0; text-align: center; }
 input[type="file"] { width: 100%; min-height: 44px; color: var(--muted); font-weight: 400; }

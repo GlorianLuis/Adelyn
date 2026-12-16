@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState, type FormEvent } from "react";
 import { addDeck } from "@/lib/decks/store";
+import { ACCEPTS, prepare } from "@/lib/lesson/prepare";
 import { Buddy } from "../shared/icons";
 import { Select } from "../shared/Select";
 import "./styles/decks.css";
@@ -12,6 +13,7 @@ const styles = [{ value: "both", label: "Both" }, { value: "choice", label: "Mul
 export function AddLesson({ onMessage }: { onMessage: (message: string) => void }) {
   const [problem, setProblem] = useState<Problem>();
   const [style, setStyle] = useState("both");
+  const [names, setNames] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   const error = (field: Problem["field"]) => <p className="error" role="alert">{problem?.field === field && problem.message}</p>;
@@ -21,24 +23,32 @@ export function AddLesson({ onMessage }: { onMessage: (message: string) => void 
     if (busy || !form.current) return;
     const data = new FormData(form.current);
     const title = String(data.get("title")).trim();
-    const file = data.get("file") as File;
+    const chosen = (data.getAll("file") as File[]).filter((f) => f.size > 0);
     const stop = (field: Problem["field"], message: string) => {
       setProblem({ field, message });
       setBusy(false);
       if (field !== "send") form.current?.querySelector<HTMLElement>(`[name=${field}]`)?.focus();
     };
     if (!title) return stop("title", "Give your deck a name.");
-    if (!String(data.get("text")).trim() && !file.size) return stop("text", "Paste some notes or choose a file.");
-    if (file.size > 4 * 1024 * 1024) return stop("send", "That file is over 4 MB. Try a smaller one.");
+    if (!String(data.get("text")).trim() && !chosen.length) return stop("text", "Paste some notes or choose a file.");
     setProblem(undefined);
     setBusy(true);
+    let skipped = false;
+    try {
+      const ready = await prepare(chosen);
+      skipped = ready.skipped;
+      data.set("text", [String(data.get("text")).trim(), ready.text].filter(Boolean).join("\n\n"));
+      data.delete("file");
+      for (const f of ready.files) data.append("file", f);
+    } catch (problem) { return stop("send", (problem as Error).message); }
     try {
       const res = await fetch("/api/quiz", { method: "POST", body: data });
-      const body = await res.json();
-      if (!res.ok) return stop("send", body.error);
+      const body = await res.json().catch(() => null);
+      if (!res.ok || !body) return stop("send", body?.error ?? "Your questions couldn’t be made. Try again in a moment.");
       const { id, saved } = addDeck(title, body.questions);
       if (!saved) onMessage("This browser is out of space, so this deck won’t be kept after you close it.");
       else if (body.partial) onMessage("Part of this lesson couldn’t be covered. For full coverage, delete this deck and try again later.");
+      else if (skipped) onMessage("The text was covered, but some pictures were left out because there were too many or they were too big.");
       if (location.hash === "#/add") location.hash = `#/deck/${id}`;
     } catch { stop("send", "The connection dropped. Check your internet and try again."); }
   }
@@ -53,9 +63,10 @@ export function AddLesson({ onMessage }: { onMessage: (message: string) => void 
       <label className="field" htmlFor="text">Lesson text</label>
       <textarea id="text" name="text" placeholder="Paste your notes here" aria-invalid={problem?.field === "text"} />
       {error("text")}
-      <label className="field" htmlFor="file">Or choose a file</label>
-      <input id="file" name="file" type="file" accept=".pdf,.txt,image/png,image/jpeg,image/webp" aria-describedby="file-help" />
-      <p id="file-help" className="muted small">A PDF, photo or text file, up to 4 MB.</p>
+      <label className="field" htmlFor="file">Or choose files</label>
+      <input id="file" name="file" type="file" multiple accept={ACCEPTS} onChange={(e) => setNames([...(e.target.files ?? [])].map((f) => f.name))} aria-describedby="file-help" />
+      {names.length > 1 && <ul className="file-names small">{names.map((n, i) => <li key={i}>{n}</li>)}</ul>}
+      <p id="file-help" className="muted small">PDF, Word, PowerPoint, photos or text. You can pick several for one deck.</p>
       <Select label="Question style" name="style" options={styles} value={style} onChange={setStyle} />
       {error("send")}
       <div className="center"><button className="primary">Make My Quiz</button></div>

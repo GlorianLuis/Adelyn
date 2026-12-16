@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { streakLength, useStore } from "@/lib/decks/store";
+import { streakLength, studyNext, useStore } from "@/lib/decks/store";
 import { playMusic } from "@/lib/settings/feedback";
 import { startSync, useSyncStatus } from "@/lib/sync/client";
 import { AddLesson } from "../decks/AddLesson";
@@ -21,7 +21,7 @@ export function AppShell({ hasPasscode }: { hasPasscode: boolean }) {
   const state = useStore();
   const sync = useSyncStatus();
   const hash = useSyncExternalStore(onHash, () => location.hash, () => "");
-  const [, screen = "", id = ""] = hash.split("/");
+  const [, screen = "", id = "", mode = ""] = hash.split("/");
   const [streakOpen, setStreakOpen] = useState(false);
   const [message, setMessage] = useState("");
   const { dark, font, music, quiet } = state?.settings ?? {};
@@ -49,7 +49,7 @@ export function AppShell({ hasPasscode }: { hasPasscode: boolean }) {
   if (!state) return null;
 
   const deck = state.decks.find((d) => d.id === id);
-  const next = state.decks.find((d) => d.progress) ?? state.decks[0];
+  const next = studyNext(state);
   const study = next ? `#/study/${next.id}` : "#/add";
   const links: { href: string; icon: IconName; label: string; short: string; on: boolean }[] = [
     { href: "#/", icon: "decks", label: "My Decks", short: "Decks", on: !["settings", "add"].includes(screen) },
@@ -85,7 +85,7 @@ export function AppShell({ hasPasscode }: { hasPasscode: boolean }) {
           <main key={hash} className="enter">
             {screen === "add" ? <AddLesson onMessage={setMessage} />
               : screen === "settings" ? <SettingsScreen state={state} hasPasscode={hasPasscode} onMessage={setMessage} />
-              : screen === "study" && deck ? <Quiz deck={deck} />
+              : screen === "study" && deck ? <Quiz deck={deck} all={mode === "all"} />
               : screen === "results" && deck ? <Results deck={deck} name={state.profile.name} />
               : screen === "deck" && deck ? <DeckDetail deck={deck} />
               : <DeckList decks={state.decks} checking={sync === "checking"} />}

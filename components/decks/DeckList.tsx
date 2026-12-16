@@ -1,4 +1,5 @@
-import { bestScore, count, niceDay, type Deck } from "@/lib/decks/store";
+import { resumable } from "@/lib/decks/review";
+import { bestScore, count, dueCount, niceDay, type Deck } from "@/lib/decks/store";
 import { Buddy } from "../shared/icons";
 import "./styles/decks.css";
 
@@ -15,16 +16,16 @@ export function DeckList({ decks, checking }: { decks: Deck[]; checking: boolean
   return <>
     <div className="decks-head"><h1>My Decks</h1><a className="secondary" href="#/add">Add Lesson</a></div>
     <ul className="decks">{decks.map((d) => {
-      const last = d.sessions[0];
+      const last = d.sessions[0], resume = resumable(d), due = dueCount(d);
       return (
         <li key={d.id}><a className="deck glass" href={`#/deck/${d.id}`}>
           <i style={{ background: d.color }} />
           <div>
             <h2>{d.name}</h2>
             <p className="muted">{count(d.questions.length, "question")}</p>
-            <p className="muted small">{d.progress ? `${d.progress.length} answered so far` : last ? `Last studied: ${niceDay(last.when)}` : "Not studied yet"}</p>
+            <p className="muted small">{resume ? `${resume.right.length} of ${resume.ids.length} answered` : last ? `Last studied: ${niceDay(last.when)}` : "Not studied yet"}</p>
           </div>
-          <strong>{d.progress ? "Resume" : last ? `Best ${Math.round(bestScore(d) * 100)}%` : "New"}</strong>
+          <strong>{resume ? "Resume" : !last ? "New" : due ? `${due} to Study` : `Best ${Math.round(bestScore(d) * 100)}%`}</strong>
         </a></li>
       );
     })}</ul>

@@ -34,6 +34,9 @@ svg { display: block; flex: none; }
 :focus-visible { outline: 3px solid var(--brand-text); outline-offset: 2px; }
 .muted { color: var(--muted); font-weight: 400; }
 .small { font-size: .875rem; }
+.good { color: var(--good); }
+.bad { color: var(--bad); }
+blockquote { margin: 4px 0 0; padding-left: 16px; border-left: 3px solid var(--brand-deep); font-weight: 400; overflow-wrap: anywhere; }
 .buddy { display: block; width: auto; max-width: none; }
 
 .glass { background: var(--glass-solid); border: 1px solid var(--glass-edge); box-shadow: 0 0 0 1px var(--glass-line), inset 0 1px 0 var(--glass-edge), inset 0 -14px 24px -16px var(--glass-glow), var(--glass-shadow); }
@@ -51,6 +54,7 @@ svg { display: block; flex: none; }
 .field { display: block; margin: 24px 0 8px; font-weight: 700; }
 input:is([type="text"], [type="password"]), textarea { width: 100%; min-height: 48px; padding: 12px 16px; border: 1px solid var(--field); border-radius: 16px; background: var(--surface); font-weight: 400; }
 textarea { display: block; min-height: 200px; resize: vertical; }
+textarea.short { min-height: 88px; }
 ::placeholder { color: var(--muted); opacity: .85; }
 [aria-invalid="true"] { border-color: var(--bad) !important; }
 .error { color: var(--bad); }

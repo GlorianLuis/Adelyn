@@ -1,9 +1,11 @@
 import { useSyncExternalStore } from "react";
 import type { Question } from "../quiz/types";
 import { merge, total } from "../sync/merge";
-import type { Deck, Settings, Shared, State } from "./types";
+import { dueCards, nextReview, resumable } from "./review";
+import type { Card, Deck, Progress, Review, Settings, Shared, State } from "./types";
+import { upgradeDeck } from "./upgrade";
 
-export type { Deck, FontSize, Settings, State } from "./types";
+export type { Card, Deck, FontSize, Settings, State } from "./types";
 
 export const STORAGE_KEY = "adelyn";
 const DECK_COLORS = ["#ffc21a", "#ff9d42", "#8cc46b", "#6bb8d6"];
@@ -39,10 +41,7 @@ function load(): State {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
     if (!saved) return base;
     // Data from before syncing existed is missing a few fields.
-    const decks = (saved.decks ?? []).map((d: Deck, i: number) => ({
-      ...d, createdAt: d.createdAt ?? -i, progressAt: d.progressAt ?? 0,
-      sessions: d.sessions.map((x, n) => ({ ...x, id: x.id ?? `${d.id}-${d.sessions.length - n}` })),
-    }));
+    const decks = (saved.decks ?? []).map(upgradeDeck);
     const { name, goal } = saved.settings ?? {};
     const profile = saved.profile ?? { name: name ?? base.profile.name, goal: goal ?? base.profile.goal, changedAt: name || goal ? 1 : 0 };
     const answered = saved.answered ?? (saved.answeredToday ? { [deviceId()]: saved.answeredToday } : {});
@@ -91,33 +90,57 @@ export const setSetting = (change: Partial<Settings>) => update((s) => ({ settin
 export const setProfile = (change: { name?: string; goal?: number }) => update((s) => ({ profile: { ...s.profile, ...change, changedAt: Date.now() } }));
 export const answeredToday = (s: State) => total(s.answered);
 
-export function addDeck(name: string, questions: Question[]) {
-  const id = crypto.randomUUID();
-  const saved = update((s) => ({ decks: [{ id, name, questions, sessions: [], createdAt: Date.now(), progressAt: 0, color: DECK_COLORS[s.decks.length % DECK_COLORS.length] }, ...s.decks] }));
+export function addDeck(name: string, found: Question[]) {
+  const id = crypto.randomUUID(), now = Date.now();
+  const questions = found.map((q) => ({ ...q, id: crypto.randomUUID(), changedAt: now }));
+  const saved = update((s) => ({ decks: [{
+    id, name, nameAt: now, questions, removed: [], review: {}, sessions: [], createdAt: now, progressAt: 0, color: DECK_COLORS[s.decks.length % DECK_COLORS.length],
+  }, ...s.decks] }));
   return { id, saved };
 }
 export const deleteDeck = (id: string) => update((s) => ({ decks: s.decks.filter((d) => d.id !== id), deleted: [...s.deleted, id] }));
 
-/** Saves the answers so far. The last answer also closes the session. */
-export function recordAnswers(id: string, answers: boolean[]) {
+const changeDeck = (id: string, change: (d: Deck) => Partial<Deck>) =>
+  update((s) => ({ decks: s.decks.map((d) => (d.id === id ? { ...d, ...change(d) } : d)) }));
+export const renameDeck = (id: string, name: string) => changeDeck(id, () => ({ name, nameAt: Date.now() }));
+export const saveCard = (id: string, card: Card) =>
+  changeDeck(id, (d) => ({ questions: d.questions.map((q) => (q.id === card.id ? { ...card, changedAt: Date.now() } : q)) }));
+export const deleteCard = (id: string, cardId: string) =>
+  changeDeck(id, (d) => ({ questions: d.questions.filter((q) => q.id !== cardId), removed: [...d.removed, cardId] }));
+
+export type Run = Progress & { sessionId: string };
+/** Device ids keep sessions apart. The time comes first so same-day sessions sort newest first. */
+export const newSessionId = () => `${Date.now()}-${deviceId().slice(0, 8)}`;
+
+/**
+ * Saves the latest answer. The last answer also closes the session. "before" is
+ * the question's review from before this answer, so marking a typed answer right
+ * afterward ("again") replaces the first result and is not counted twice.
+ */
+export function recordAnswer(id: string, run: Run, before: Review | undefined, again = false) {
+  const { ids, right, sessionId } = run;
+  const cardId = ids[right.length - 1], ok = right[right.length - 1], at = Date.now();
   return update((s) => {
     const me = deviceId();
-    const answered = { ...s.answered, [me]: (s.answered[me] ?? 0) + 1 };
+    const answered = again ? s.answered : { ...s.answered, [me]: (s.answered[me] ?? 0) + 1 };
     const reached = total(answered) >= s.profile.goal && !s.streakDays.includes(s.today);
     return {
       answered,
       streakDays: reached ? [...s.streakDays, s.today] : s.streakDays,
       decks: s.decks.map((d) => {
         if (d.id !== id) return d;
-        const progressAt = Date.now();
-        if (answers.length < d.questions.length) return { ...d, progress: answers, progressAt };
-        // The time comes first in the id so same-day sessions sort newest first.
-        const session = { id: `${progressAt}-${me.slice(0, 8)}`, when: s.today, right: answers.filter(Boolean).length, of: answers.length };
-        return { ...d, progress: undefined, progressAt, sessions: [session, ...d.sessions] };
+        const review = { ...d.review, [cardId]: nextReview(before, ok, s.today, at) };
+        if (right.length < ids.length) return { ...d, review, progress: { ids, right }, progressAt: at };
+        const session = { id: sessionId, when: s.today, right: right.filter(Boolean).length, of: right.length };
+        return { ...d, review, progress: undefined, progressAt: at, sessions: [session, ...d.sessions.filter((x) => x.id !== sessionId)] };
       }),
     };
   });
 }
+
+export const dueCount = (d: Deck) => dueCards(d, dayKey()).length;
+/** The deck the Study button opens: an unfinished one, then one with questions due. */
+export const studyNext = (s: State) => s.decks.find(resumable) ?? s.decks.find((d) => dueCount(d) > 0) ?? s.decks[0];
 
 export const bestScore = (d: Deck) => Math.max(0, ...d.sessions.map((x) => x.right / x.of));
 
@@ -131,6 +154,7 @@ export const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : 
 export function niceDay(day: string) {
   if (day === dayKey()) return "Today";
   if (day === dayKey(1)) return "Yesterday";
+  if (day === dayKey(-1)) return "Tomorrow";
   return new Date(`${day}T12:00`).toLocaleDateString("en-US", { month: "long", day: "numeric" });
 }
 
@@ -139,10 +163,12 @@ export function notices(s: State): Notice[] {
   if (!s.settings.reminders || !s.decks.length) return [];
   const out: Notice[] = [];
   const n = streakLength(s);
-  const next = s.decks.find((d) => d.progress) ?? s.decks[0];
+  const next = studyNext(s);
   if (s.streakDays.includes(s.today)) out.push({ id: "reached", title: "Daily goal reached", text: `Your streak is now ${count(n, "day")}.`, href: "#/" });
   else out.push({ id: "goal", title: n ? `Keep your ${n}-day streak` : "Start a streak", text: `Answer ${count(Math.max(1, s.profile.goal - answeredToday(s)), "more question")} today.`, href: `#/study/${next.id}` });
-  const weak = s.decks.filter((d) => d.sessions.length && bestScore(d) < 1).sort((a, b) => bestScore(a) - bestScore(b))[0];
-  if (weak) out.push({ id: `weak-${weak.id}`, title: `Review ${weak.name}`, text: `Your best score is ${Math.round(bestScore(weak) * 100)}%.`, href: `#/deck/${weak.id}` });
+  for (const d of s.decks) {
+    const ready = d.questions.filter((c) => d.review[c.id]?.due <= s.today).length;
+    if (ready) out.push({ id: `review-${d.id}`, title: `Review ${d.name}`, text: `${count(ready, "question")} ready to review.`, href: `#/study/${d.id}` });
+  }
   return out;
 }

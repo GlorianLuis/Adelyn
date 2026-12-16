@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { count, setProfile, setSetting, type FontSize, type State } from "@/lib/decks/store";
 import { useSyncStatus, type SyncStatus } from "@/lib/sync/client";
+import { BackupDialog } from "./BackupDialog";
 import { Dialog } from "../shared/Dialog";
 import { Icon, type IconName } from "../shared/icons";
 import { Select } from "../shared/Select";
@@ -36,7 +37,7 @@ type Props = { state: State; hasPasscode: boolean; onMessage: (message: string) 
 export function SettingsScreen({ state, hasPasscode, onMessage }: Props) {
   const { settings, profile } = state;
   const sync = useSyncStatus();
-  const [open, setOpen] = useState<"font" | "account" | "out">();
+  const [open, setOpen] = useState<"font" | "account" | "backup" | "out">();
   const close = () => setOpen(undefined);
   const toggle = (key: Key, icon: IconName, label: string, note?: string) =>
     <Switch icon={icon} label={label} note={note} on={settings[key]} onChange={(on) => setSetting({ [key]: on })} />;
@@ -62,6 +63,7 @@ export function SettingsScreen({ state, hasPasscode, onMessage }: Props) {
       <Switch icon="public" label="Decks are public" note="Not available yet" on={false} onChange={() => onMessage("Sharing isn’t available yet. Your decks are private.")} />
       <Opens icon="font" label="Font size" note={fonts.find(([id]) => id === settings.font)?.[1]} onClick={() => setOpen("font")} />
       <Opens icon="info" label="Account information" onClick={() => setOpen("account")} />
+      <Opens icon="backup" label="Backup" note="Download or restore your decks" onClick={() => setOpen("backup")} />
       <Opens icon="out" label="Sign out" onClick={() => hasPasscode ? setOpen("out") : onMessage("There’s no passcode set here, so there’s nothing to sign out of.")} />
     </div>
 
@@ -82,6 +84,7 @@ export function SettingsScreen({ state, hasPasscode, onMessage }: Props) {
         <div className="dialog-actions"><button className="primary" onClick={close}>Done</button></div>
       </Dialog>
     )}
+    {open === "backup" && <BackupDialog state={state} onClose={close} />}
     {open === "out" && (
       <Dialog title="Sign out?" onClose={close}>
         <p className="muted">Your decks stay saved in this browser.</p>

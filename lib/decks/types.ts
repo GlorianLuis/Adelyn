@@ -1,10 +1,20 @@
 import type { Question } from "../quiz/types.ts";
 
 export type Session = { id: string; when: string; right: number; of: number };
+/** A question in a deck. "changedAt" lets the newest edit win when devices sync. */
+export type Card = Question & { id: string; changedAt: number };
+/** How well a question is known: a higher box means a longer wait until "due". */
+export type Review = { box: number; due: string; at: number };
+/** An unfinished session: the questions picked, and the answers so far. */
+export type Progress = { ids: string[]; right: boolean[] };
 export type Deck = {
-  id: string; name: string; color: string; createdAt: number; questions: Question[]; sessions: Session[];
-  /** Answers so far in an unfinished session, and when that last changed. */
-  progress?: boolean[]; progressAt: number;
+  id: string; name: string; nameAt: number; color: string; createdAt: number;
+  questions: Card[];
+  /** Ids of deleted questions, so another device does not bring them back. */
+  removed: string[];
+  review: Record<string, Review>;
+  sessions: Session[];
+  progress?: Progress; progressAt: number;
 };
 export type FontSize = "default" | "large" | "larger";
 

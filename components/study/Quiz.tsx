@@ -1,40 +1,68 @@
 "use client";
 import { useRef, useState, type FormEvent, type MouseEvent } from "react";
-import { recordAnswers, type Deck } from "@/lib/decks/store";
+import { dayKey, newSessionId, niceDay, recordAnswer, saveCard, type Card, type Deck, type Run } from "@/lib/decks/store";
+import { dueCards, nextDue, resumable } from "@/lib/decks/review";
 import { isRight } from "@/lib/quiz/grade";
 import { react } from "@/lib/settings/feedback";
 import { Buddy } from "../shared/icons";
 import "./styles/study.css";
 
-export function Quiz({ deck }: { deck: Deck }) {
-  // Kept here, not read from the deck, so a sync in the middle of a quiz can't move you.
-  const [answers, setAnswers] = useState(deck.progress ?? []);
-  return <Ask key={answers.length} deck={deck} before={answers} onNext={(now) => {
-    if (now.length < deck.questions.length) { setAnswers(now); scrollTo(0, 0); } else location.hash = `#/results/${deck.id}`;
+const shuffle = <T,>(list: T[]) => list.map((v) => [Math.random(), v] as const).sort((a, b) => a[0] - b[0]).map(([, v]) => v);
+
+/** "all" practices the whole deck. Otherwise only missed, due and new questions come up. */
+export function Quiz({ deck, all }: { deck: Deck; all: boolean }) {
+  // Kept here, not read from the deck, so a sync in the middle of a quiz can't change it.
+  const [cards] = useState(() => new Map(deck.questions.map((c) => [c.id, c])));
+  const [run, setRun] = useState<Run>(() => ({
+    ...(resumable(deck) ?? { ids: (all ? shuffle(deck.questions) : dueCards(deck, dayKey())).map((c) => c.id), right: [] }),
+    sessionId: newSessionId(),
+  }));
+  if (!run.ids.length) return <CaughtUp deck={deck} />;
+  const card = cards.get(run.ids[run.right.length])!;
+  return <Ask key={run.right.length} deck={deck} card={card} run={run} onNext={(right) => {
+    if (right.length < run.ids.length) { setRun({ ...run, right }); scrollTo(0, 0); } else location.hash = `#/results/${deck.id}`;
   }} />;
 }
 
-const shuffle = (list: string[]) => list.map((v) => [Math.random(), v] as const).sort((a, b) => a[0] - b[0]).map(([, v]) => v);
+function CaughtUp({ deck }: { deck: Deck }) {
+  const next = nextDue(deck);
+  return (
+    <div className="results glass">
+      <Buddy mood="dancing" size={200} />
+      <h1>You’re all caught up</h1>
+      {next && <p className="muted">Next review of {deck.name}: {niceDay(next)}.</p>}
+      {deck.questions.length > 0 && <a className="primary" href={`#/study/${deck.id}/all`}>Practice All</a>}
+      <a className="text-button" href="#/">Back to My Decks</a>
+    </div>
+  );
+}
 
-function Ask({ deck, before, onNext }: { deck: Deck; before: boolean[]; onNext: (answers: boolean[]) => void }) {
-  const step = before.length;
-  const q = deck.questions[step];
-  const total = deck.questions.length;
+function Ask({ deck, card: q, run, onNext }: { deck: Deck; card: Card; run: Run; onNext: (right: boolean[]) => void }) {
+  const step = run.right.length, total = run.ids.length;
+  const [before] = useState(() => deck.review[q.id]);
   const [options] = useState(() => shuffle([q.answer, ...q.wrong]));
   const [given, setGiven] = useState<string>();
+  const [overruled, setOverruled] = useState(false);
   const [ripple, setRipple] = useState({ x: 0, y: 0 });
   const [error, setError] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const check = (value: string) => (q.kind === "choice" ? value === q.answer : isRight(q, value));
   const done = given !== undefined;
-  const right = done && check(given);
+  const right = done && (overruled || check(given));
+  const save = (ok: boolean, again = false) => recordAnswer(deck.id, { ...run, right: [...run.right, ok] }, before, again);
 
   function answer(value: string) {
     if (done) return;
     const ok = check(value);
     setGiven(value);
-    recordAnswers(deck.id, [...before, ok]);
+    save(ok);
     react(step + 1 === total ? "done" : ok ? "right" : "wrong");
+  }
+  function overrule() {
+    setOverruled(true);
+    save(true, true);
+    const latest = deck.questions.find((c) => c.id === q.id);
+    if (latest) saveCard(deck.id, { ...latest, accepted: [...latest.accepted, given!] });
   }
   function pick(e: MouseEvent<HTMLButtonElement>, value: string) {
     const box = e.currentTarget.getBoundingClientRect();
@@ -72,10 +100,14 @@ function Ask({ deck, before, onNext }: { deck: Deck; before: boolean[]; onNext: 
       )}
       <div aria-live="polite">{done && (
         <div className="feedback">
-          <div className="verdict"><Buddy mood={right ? "impressed" : "pout"} size={88} /><strong className={right ? "good" : "bad"}>{right ? "Correct!" : `Not quite. The answer is ${q.answer}.`}</strong></div>
+          <div className="verdict"><Buddy mood={right ? "impressed" : "pout"} size={88} />
+            <strong className={right ? "good" : "bad"}>{overruled ? "Marked correct. This answer will count from now on." : right ? "Correct!" : `Not quite. The answer is ${q.answer}.`}</strong></div>
           <p className="muted small">From your lesson</p>
           <blockquote>{q.quote}</blockquote>
-          <div className="quiz-action"><button className="primary" onClick={() => onNext([...before, right])}>{step + 1 < total ? "Next Question" : "See Results"}</button></div>
+          <div className="quiz-action">
+            <button className="primary" onClick={() => onNext([...run.right, right])}>{step + 1 < total ? "Next Question" : "See Results"}</button>
+            {q.kind === "typed" && !right && <button className="text-button" onClick={overrule}>I Was Right</button>}
+          </div>
         </div>
       )}</div>
     </div>

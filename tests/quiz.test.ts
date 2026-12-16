@@ -26,3 +26,9 @@ test("grades typed answers fairly", () => {
   for (const yes of ["Oxygen", " the oxygen. ", "o2"]) assert.ok(isRight(q, yes), yes);
   for (const no of ["", "nitrogen", "oxygen and neon"]) assert.ok(!isRight(q, no), no);
 });
+test("ignores capitals, accents, plurals, hyphens and number words", () => {
+  const same = (answer: string, given: string) => isRight({ answer, accepted: [] }, given);
+  for (const [a, b] of [["Emilio Aguinaldo", "EMILIO aguinaldo"], ["chloroplasts", "Chloroplast"], ["José Rizal", "jose rizal"], ["two", "2"], ["by-product", "By Product"], ["semi-permeable", "semipermeable"], ["1,500", "1500"], ["DNA", "dna"], ["research & development", "Research and Development"], ["U.S.A.", "usa"]])
+    assert.ok(same(a, b), `${a} / ${b}`);
+  for (const [a, b] of [["mitosis", "meiosis"], ["-5", "5"], ["3.5", "35"], ["afferent", "efferent"], ["glass", "gla"], ["1898", "1896"]]) assert.ok(!same(a, b), `${a} / ${b}`);
+});

@@ -1,12 +1,34 @@
-import type { Deck, Shared } from "../decks/types.ts";
+import type { Card, Deck, Review, Session, Shared } from "../decks/types.ts";
 
 const union = (a: string[], b: string[]) => [...new Set([...a, ...b])].sort();
 
+/** Joins two lists by id. "pick" chooses when both sides have the same one. */
+function joinById<T extends { id: string }>(a: T[], b: T[], pick: (x: T, y: T) => T) {
+  const all = new Map(a.map((x) => [x.id, x]));
+  for (const y of b) { const x = all.get(y.id); all.set(y.id, x ? pick(x, y) : y); }
+  return [...all.values()];
+}
+
+function joinReviews(a: Deck["review"], b: Deck["review"]) {
+  const all = { ...a };
+  const order = (r: Review) => `${String(r.at).padStart(16, "0")} ${r.due} ${r.box}`;
+  for (const [id, r] of Object.entries(b)) if (!all[id] || order(r) > order(all[id])) all[id] = r;
+  return all;
+}
+
 function mergeDeck(a: Deck, b: Deck): Deck {
-  const newer = b.progressAt > a.progressAt || (b.progressAt === a.progressAt && (b.progress?.length ?? 0) > (a.progress?.length ?? 0)) ? b : a;
-  const sessions = [...new Map([...a.sessions, ...b.sessions].map((s) => [s.id, s])).values()]
-    .sort((x, y) => y.when.localeCompare(x.when) || y.id.localeCompare(x.id));
-  return { ...a, sessions, progress: newer.progress, progressAt: newer.progressAt };
+  const newer = b.progressAt > a.progressAt || (b.progressAt === a.progressAt && (b.progress?.right.length ?? 0) > (a.progress?.right.length ?? 0)) ? b : a;
+  const named = b.nameAt > a.nameAt ? b : a;
+  const removed = union(a.removed, b.removed);
+  return {
+    ...a, name: named.name, nameAt: named.nameAt, removed,
+    questions: joinById<Card>(a.questions, b.questions, (x, y) => (y.changedAt > x.changedAt ? y : x)).filter((q) => !removed.includes(q.id)),
+    review: joinReviews(a.review, b.review),
+    // A session only ever changes when an answer is marked right afterward.
+    sessions: joinById<Session>(a.sessions, b.sessions, (x, y) => (y.right > x.right ? y : x))
+      .sort((x, y) => y.when.localeCompare(x.when) || y.id.localeCompare(x.id)),
+    progress: newer.progress, progressAt: newer.progressAt,
+  };
 }
 
 /**
@@ -15,8 +37,7 @@ function mergeDeck(a: Deck, b: Deck): Deck {
  */
 export function merge(a: Shared, b: Shared): Shared {
   const deleted = union(a.deleted, b.deleted);
-  const decks = new Map(a.decks.map((d) => [d.id, d]));
-  for (const d of b.decks) { const mine = decks.get(d.id); decks.set(d.id, mine ? mergeDeck(mine, d) : d); }
+  const decks = joinById(a.decks, b.decks, mergeDeck);
 
   const today = a.today > b.today ? a.today : b.today;
   const current = [a, b].filter((s) => s.today === today);
@@ -26,7 +47,7 @@ export function merge(a: Shared, b: Shared): Shared {
   const profile = b.profile.changedAt > a.profile.changedAt ? b.profile : a.profile;
   const reached = total(answered) >= profile.goal ? [today] : [];
   return {
-    decks: [...decks.values()].filter((d) => !deleted.includes(d.id)).sort((x, y) => y.createdAt - x.createdAt || x.id.localeCompare(y.id)),
+    decks: decks.filter((d) => !deleted.includes(d.id)).sort((x, y) => y.createdAt - x.createdAt || x.id.localeCompare(y.id)),
     deleted, profile, today, answered,
     streakDays: union(union(a.streakDays, b.streakDays), reached),
     readNotices: current.reduce<string[]>((all, s) => union(all, s.readNotices), []),
@@ -40,14 +61,20 @@ export function shared(s: Shared): Shared {
   return { decks, deleted, profile, streakDays, today, answered, readNotices };
 }
 
-/** A basic shape check, so one bad request cannot damage the saved copy. */
+/** A shape check, so one bad request or file cannot damage the saved copy. */
 export function isShared(v: unknown): v is Shared {
   const s = v as Shared;
-  const strings = (list: unknown) => Array.isArray(list) && list.every((x) => typeof x === "string");
-  return !!s && typeof s === "object" && strings(s.deleted) && strings(s.streakDays) && strings(s.readNotices)
+  const text = (x: unknown) => typeof x === "string";
+  const texts = (list: unknown) => Array.isArray(list) && list.every(text);
+  const isCard = (q: Card) => !!q && [q.id, q.question, q.answer, q.quote].every(text) && texts(q.accepted) && texts(q.wrong)
+    && (q.kind === "typed" || q.kind === "choice") && Number.isFinite(q.changedAt);
+  const isDeck = (d: Deck) => !!d && [d.id, d.name, d.color].every(text) && [d.nameAt, d.createdAt, d.progressAt].every(Number.isFinite)
+    && Array.isArray(d.questions) && d.questions.every(isCard) && texts(d.removed)
+    && !!d.review && Object.values(d.review).every((r) => Number.isFinite(r?.box) && text(r.due) && Number.isFinite(r.at))
+    && Array.isArray(d.sessions) && d.sessions.every((x) => text(x?.id) && text(x.when) && Number.isFinite(x.right) && Number.isFinite(x.of))
+    && (!d.progress || (texts(d.progress.ids) && Array.isArray(d.progress.right)));
+  return !!s && typeof s === "object" && texts(s.deleted) && texts(s.streakDays) && texts(s.readNotices)
     && /^\d{4}-\d\d-\d\d$/.test(s.today) && !!s.answered && Object.values(s.answered).every(Number.isFinite)
-    && typeof s.profile?.name === "string" && Number.isFinite(s.profile.goal) && Number.isFinite(s.profile.changedAt)
-    && Array.isArray(s.decks) && s.decks.every((d) => typeof d?.id === "string" && typeof d.name === "string" && Number.isFinite(d.createdAt)
-      && Number.isFinite(d.progressAt) && Array.isArray(d.questions) && d.questions.length > 0
-      && Array.isArray(d.sessions) && d.sessions.every((x) => typeof x?.id === "string" && typeof x.when === "string"));
+    && text(s.profile?.name) && Number.isFinite(s.profile.goal) && Number.isFinite(s.profile.changedAt)
+    && Array.isArray(s.decks) && s.decks.every(isDeck);
 }
