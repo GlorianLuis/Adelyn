@@ -19,7 +19,7 @@ export function dayKey(ago = 0) {
 
 const empty = (): State => ({
   decks: [], deleted: [], profile: { name: "Adelyn", goal: 10, changedAt: 0 }, streakDays: [], today: dayKey(), answered: {}, readNotices: [],
-  settings: { sounds: true, music: false, haptics: true, dark: false, quiet: false, reminders: true, font: "default" },
+  settings: { sounds: true, haptics: true, dark: false, quiet: false, reminders: true, font: "default" },
 });
 
 let state: State | null = null;

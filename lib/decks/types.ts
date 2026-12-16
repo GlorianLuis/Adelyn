@@ -31,5 +31,5 @@ export type Shared = {
   readNotices: string[];
 };
 /** These stay on the device: a phone and a computer can differ. */
-export type Settings = { sounds: boolean; music: boolean; haptics: boolean; dark: boolean; quiet: boolean; reminders: boolean; font: FontSize };
+export type Settings = { sounds: boolean; haptics: boolean; dark: boolean; quiet: boolean; reminders: boolean; font: FontSize };
 export type State = Shared & { settings: Settings };

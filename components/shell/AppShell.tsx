@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { streakLength, studyNext, useStore } from "@/lib/decks/store";
-import { playMusic } from "@/lib/settings/feedback";
 import { startSync, useSyncStatus } from "@/lib/sync/client";
 import { AddLesson } from "../decks/AddLesson";
 import { DeckDetail } from "../decks/DeckDetail";
@@ -24,7 +23,7 @@ export function AppShell({ hasPasscode, hasServerKey }: { hasPasscode: boolean; 
   const [, screen = "", id = "", mode = ""] = hash.split("/");
   const [streakOpen, setStreakOpen] = useState(false);
   const [message, setMessage] = useState("");
-  const { dark, font, music, quiet } = state?.settings ?? {};
+  const { dark, font } = state?.settings ?? {};
 
   useEffect(() => {
     if (!font) return;
@@ -33,13 +32,6 @@ export function AppShell({ hasPasscode, hasServerKey }: { hasPasscode: boolean; 
   }, [dark, font]);
   useEffect(() => startSync(), []);
   useEffect(() => { scrollTo(0, 0); }, [hash]);
-  useEffect(() => {
-    if (!music || quiet) return;
-    const start = () => playMusic(true);
-    if (navigator.userActivation?.hasBeenActive) start();
-    else addEventListener("pointerdown", start, { once: true });
-    return () => { removeEventListener("pointerdown", start); playMusic(false); };
-  }, [music, quiet]);
   useEffect(() => {
     if (!message) return;
     const timer = setTimeout(() => setMessage(""), 5000);

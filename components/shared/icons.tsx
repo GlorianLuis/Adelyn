@@ -10,7 +10,6 @@ const paths = {
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   next: <path d="M9 5l7 7-7 7" />,
   sound: <><path d="M4 9.5v5h3.5l4.500 4v-13l-4.500 4z" /><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10" /></>,
-  music: <><circle cx="7" cy="18" r="2.5" /><circle cx="17" cy="16" r="2.5" /><path d="M9.5 18V6l10-2v12" /></>,
   haptics: <><rect x="8" y="4" width="8" height="16" rx="2" /><path d="M4.5 8.5v7M19.5 8.5v7" /></>,
   moon: <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" />,
   quiet: <><path d="M8.5 6.200A6 6 0 0 1 18 11v4M6 11v5l-1.5 2H17" /><path d="M10 21h4M4 4l16 16" /></>,

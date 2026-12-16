@@ -11,7 +11,7 @@ import { Select } from "../shared/Select";
 import "./styles/settings.css";
 
 type Row = { icon: IconName; label: string; note?: string };
-type Key = "sounds" | "music" | "haptics" | "dark" | "quiet" | "reminders";
+type Key = "sounds" | "haptics" | "dark" | "quiet" | "reminders";
 const goals = [5, 10, 20].map((n) => ({ value: String(n), label: `${n} questions` }));
 const fonts: [FontSize, string][] = [["default", "Default"], ["large", "Large"], ["larger", "Larger"]];
 
@@ -56,10 +56,9 @@ export function SettingsScreen({ state, hasPasscode, hasServerKey, onMessage }: 
     <h1>Settings</h1>
     <div className="settings glass">
       {toggle("sounds", "sound", "Sounds")}
-      {toggle("music", "music", "Music")}
       {toggle("haptics", "haptics", "Haptics", "Works on Android phones")}
       {toggle("dark", "moon", "Dark mode")}
-      {toggle("quiet", "quiet", "Do not disturb", "Mutes sounds, music, haptics and the bell")}
+      {toggle("quiet", "quiet", "Do not disturb", "Mutes sounds, haptics and the bell")}
       <Switch icon="mail" label="Email reminders" note="Not available yet" on={false} onChange={() => onMessage("Email reminders aren’t available yet.")} />
       {toggle("reminders", "bell", "Card reminder notifications", "Shown under the bell")}
       <Switch icon="public" label="Decks are public" note="Not available yet" on={false} onChange={() => onMessage("Sharing isn’t available yet. Your decks are private.")} />

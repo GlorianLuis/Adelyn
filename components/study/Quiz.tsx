@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState, type FormEvent, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { dayKey, newSessionId, niceDay, recordAnswer, saveCard, type Card, type Deck, type Run } from "@/lib/decks/store";
 import { dueCards, nextDue, resumable } from "@/lib/decks/review";
 import { isRight } from "@/lib/quiz/grade";
@@ -77,6 +77,21 @@ function Ask({ deck, card: q, run, onNext }: { deck: Deck; card: Card; run: Run;
     input.current?.focus();
   }
 
+  // Enter goes on after an answer (ark, 2026-12-16). Holding it down doesn't
+  // skip ahead, and a focused button or open pop-up keeps its own Enter.
+  const next = () => onNext([...run.right, right]);
+  useEffect(() => {
+    if (!done) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Enter" || e.repeat || document.querySelector("dialog[open]")) return;
+      if (e.target instanceof Element && e.target.closest("a, button:not(:disabled)")) return;
+      e.preventDefault();
+      next();
+    };
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  });
+
   return (
     <div className="quiz enter">
       <div className="quiz-top"><a className="text-button" href="#/">Save and Exit</a><span className="muted">{step + 1} of {total}</span></div>
@@ -105,7 +120,7 @@ function Ask({ deck, card: q, run, onNext }: { deck: Deck; card: Card; run: Run;
           <p className="muted small">From your lesson</p>
           <blockquote>{q.quote}</blockquote>
           <div className="quiz-action">
-            <button className="primary" onClick={() => onNext([...run.right, right])}>{step + 1 < total ? "Next Question" : "See Results"}</button>
+            <button className="primary" onClick={next}>{step + 1 < total ? "Next Question" : "See Results"}</button>
             {q.kind === "typed" && !right && <button className="text-button" onClick={overrule}>I Was Right</button>}
           </div>
         </div>
