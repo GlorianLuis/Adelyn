@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { backupText, readBackup, restore } from "../lib/backup/backup.ts";
+import { backupText, readBackup, readLessons, restore } from "../lib/backup/backup.ts";
 import { addDays, dueCards, nextReview, resumable } from "../lib/decks/review.ts";
 import type { Deck, Review, Shared } from "../lib/decks/types.ts";
 import { upgradeDeck } from "../lib/decks/upgrade.ts";
@@ -45,4 +45,10 @@ test("a backup restores deleted decks once and keeps newer work", () => {
 });
 test("rejects files that are not backups", () => {
   for (const bad of ["", "hello", "{}", '{"app":"adelyn"}', '{"app":"adelyn","decks":[{"id":"x"}]}', '{"app":"adelyn","decks":[null]}']) assert.equal(readBackup(bad), null);
+});
+test("a backup carries the lessons too", () => {
+  const text = backupText(all({ decks: [deck()] }), { d: "The lesson." });
+  assert.ok(readBackup(text));
+  assert.deepEqual(readLessons(text), { d: "The lesson." });
+  assert.deepEqual(readLessons('{"app":"adelyn"}'), {});
 });

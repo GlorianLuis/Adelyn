@@ -1,7 +1,8 @@
 "use client";
-import { useRef, useState, type FormEvent } from "react";
-import { addDeck } from "@/lib/decks/store";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { addDeck, type Deck } from "@/lib/decks/store";
 import { ACCEPTS, prepare } from "@/lib/lesson/prepare";
+import { readLesson } from "@/lib/lesson/saved";
 import { readLines, type Progress } from "@/lib/quiz/progress";
 import { react } from "@/lib/settings/feedback";
 import { getKey } from "@/lib/settings/key";
@@ -16,7 +17,8 @@ const styles = [{ value: "both", label: "Both" }, { value: "choice", label: "Mul
 
 const start: Progress = { step: "read", drafted: 0, expect: 0, words: 0, reading: false, waiting: false };
 
-export function AddLesson({ hasServerKey, onMessage }: { hasServerKey: boolean; onMessage: (message: string) => void }) {
+/** "from" is a deck whose lesson is used again, so nothing has to be uploaded twice. */
+export function AddLesson({ hasServerKey, from, onMessage }: { hasServerKey: boolean; from?: Deck; onMessage: (message: string) => void }) {
   const [problem, setProblem] = useState<Problem>();
   const [style, setStyle] = useState("both");
   const [names, setNames] = useState<string[]>([]);
@@ -25,6 +27,15 @@ export function AddLesson({ hasServerKey, onMessage }: { hasServerKey: boolean; 
   const [progress, setProgress] = useState<Progress>(start);
   const [busy, setBusy] = useState(false);
   const form = useRef<HTMLFormElement>(null);
+  const [again] = useState(from);
+  useEffect(() => {
+    if (!again) return;
+    void readLesson(again.id).then((text) => {
+      const box = form.current?.querySelector<HTMLTextAreaElement>("[name=text]");
+      if (text && box && !box.value) box.value = text;
+      else if (!text) setProblem({ field: "text", message: "That lesson couldn’t be opened on this device. Paste it or choose the file again." });
+    });
+  }, [again]);
   const error = (field: Problem["field"]) => <p className="error" role="alert">{problem?.field === field && problem.message}</p>;
 
   async function make(e: FormEvent) {
@@ -58,20 +69,21 @@ export function AddLesson({ hasServerKey, onMessage }: { hasServerKey: boolean; 
       if (body && "needsKey" in body && body.needsKey) { setBusy(false); return setAskKey({ problem: body.error, thenMake: true }); }
       if (!body || !("questions" in body)) return stop("send", body?.error ?? "Your questions couldn’t be made. Try again in a moment.");
       react("done");
-      const { id, saved } = addDeck(title, body.questions);
+      const { id, saved } = await addDeck(title, body.questions, body.lesson);
       if (!saved) onMessage("This browser is out of space, so this deck won’t be kept after you close it.");
       else if (body.partial) onMessage("Part of this lesson couldn’t be covered. For full coverage, delete this deck and try again later.");
       else if (skipped) onMessage("The text was covered, but some pictures were left out because there were too many or they were too big.");
-      if (location.hash === "#/add") location.hash = `#/deck/${id}`;
+      if (location.hash.startsWith("#/add")) location.hash = `#/deck/${id}`;
     } catch { stop("send", "The connection dropped. Check your internet and try again."); }
   }
 
   return <>
-    <h1>Add Lesson</h1>
+    <h1>{again ? "New Questions" : "Add Lesson"}</h1>
+    {again && !busy && <p className="muted">This makes a new deck from the same lesson. {again.name} stays as it is.</p>}
     {busy && <MakingQuiz progress={progress} />}
     <form ref={form} onSubmit={make} noValidate hidden={busy}>
       <label className="field" htmlFor="title">Deck name</label>
-      <input id="title" name="title" type="text" maxLength={60} placeholder="Biology chapter 3" aria-invalid={problem?.field === "title"} />
+      <input id="title" name="title" type="text" maxLength={60} defaultValue={again && `${again.name.slice(0, 54)} (new)`} placeholder="Biology chapter 3" aria-invalid={problem?.field === "title"} />
       {error("title")}
       <label className="field" htmlFor="text">Lesson text</label>
       <textarea id="text" name="text" placeholder="Paste your notes here" aria-invalid={problem?.field === "text"} />

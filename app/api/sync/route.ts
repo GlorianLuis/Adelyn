@@ -1,5 +1,5 @@
 import { gateState } from "@/lib/gate/pass";
-import { hasDatabase, readSaved, writeSaved } from "@/lib/sync/database";
+import { deleteLessonTexts, hasDatabase, readSaved, writeSaved } from "@/lib/sync/database";
 import { isShared, merge, shared } from "@/lib/sync/merge";
 
 export async function POST(request: Request) {
@@ -15,6 +15,10 @@ export async function POST(request: Request) {
     if (stored && !isShared(stored)) throw new Error("saved copy is unreadable");
     const joined = stored ? merge(stored as typeof mine, mine) : merge(mine, shared(mine));
     const text = JSON.stringify(joined);
+    // A deleted deck takes its lesson with it. This goes first, so a failure is tried again.
+    const before = new Set(stored ? (stored as typeof mine).deleted : []);
+    const gone = joined.deleted.filter((id) => !before.has(id));
+    if (gone.length) await deleteLessonTexts(gone);
     if (text !== saved) await writeSaved(text);
     return Response.json(joined);
   } catch (error) {

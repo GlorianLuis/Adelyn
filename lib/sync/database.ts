@@ -15,4 +15,13 @@ export async function readSaved() {
   const saved = await run(["GET", KEY]);
   return typeof saved === "string" ? saved : null;
 }
+/** Each lesson has its own place, so answering a question never moves it around. */
+const lessonKey = (id: string) => `adelyn:lesson:${id}`;
+export async function readLessonText(id: string) {
+  const saved = await run(["GET", lessonKey(id)]);
+  return typeof saved === "string" ? saved : null;
+}
+export const writeLessonText = (id: string, text: string) => run(["SET", lessonKey(id), text]);
+export const deleteLessonTexts = (ids: string[]) => run(["DEL", ...ids.map(lessonKey)]);
+
 export const writeSaved = (value: string) => run(["SET", KEY, value]);

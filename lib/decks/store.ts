@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { dropLesson, keepLesson } from "../lesson/saved";
 import type { Question } from "../quiz/types";
 import { merge, total } from "../sync/merge";
 import { dueCards, nextReview, resumable } from "./review";
@@ -90,15 +91,19 @@ export const setSetting = (change: Partial<Settings>) => update((s) => ({ settin
 export const setProfile = (change: { name?: string; goal?: number }) => update((s) => ({ profile: { ...s.profile, ...change, changedAt: Date.now() } }));
 export const answeredToday = (s: State) => total(s.answered);
 
-export function addDeck(name: string, found: Question[]) {
+export async function addDeck(name: string, found: Question[], text: string) {
   const id = crypto.randomUUID(), now = Date.now();
+  const lesson = !!text && await keepLesson(id, text);
   const questions = found.map((q) => ({ ...q, id: crypto.randomUUID(), changedAt: now }));
   const saved = update((s) => ({ decks: [{
-    id, name, nameAt: now, questions, removed: [], review: {}, sessions: [], createdAt: now, progressAt: 0, color: DECK_COLORS[s.decks.length % DECK_COLORS.length],
+    id, name, nameAt: now, questions, removed: [], review: {}, sessions: [], createdAt: now, progressAt: 0, ...(lesson ? { lesson } : {}), color: DECK_COLORS[s.decks.length % DECK_COLORS.length],
   }, ...s.decks] }));
   return { id, saved };
 }
-export const deleteDeck = (id: string) => update((s) => ({ decks: s.decks.filter((d) => d.id !== id), deleted: [...s.deleted, id] }));
+export function deleteDeck(id: string) {
+  void dropLesson(id);
+  return update((s) => ({ decks: s.decks.filter((d) => d.id !== id), deleted: [...s.deleted, id] }));
+}
 
 const changeDeck = (id: string, change: (d: Deck) => Partial<Deck>) =>
   update((s) => ({ decks: s.decks.map((d) => (d.id === id ? { ...d, ...change(d) } : d)) }));

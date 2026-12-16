@@ -4,6 +4,7 @@ import { dayKey, newSessionId, niceDay, recordAnswer, saveCard, type Card, type 
 import { dueCards, nextDue, resumable } from "@/lib/decks/review";
 import { isRight } from "@/lib/quiz/grade";
 import { react } from "@/lib/settings/feedback";
+import { LessonDialog } from "../lesson/LessonDialog";
 import { Buddy } from "../shared/icons";
 import { Feedback } from "./Feedback";
 import "./styles/study.css";
@@ -46,6 +47,7 @@ function Ask({ deck, card: q, run, onNext }: { deck: Deck; card: Card; run: Run;
   const [overruled, setOverruled] = useState(false);
   const [ripple, setRipple] = useState({ x: 0, y: 0 });
   const [error, setError] = useState("");
+  const [reading, setReading] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const check = (value: string) => (q.kind === "choice" ? value === q.answer : isRight(q, value));
@@ -130,10 +132,12 @@ function Ask({ deck, card: q, run, onNext }: { deck: Deck; card: Card; run: Run;
         <Feedback question={q} right={right} overruled={overruled}>
           <div className="quiz-action">
             <button className="primary" onClick={next}>{step + 1 < total ? "Next Question" : "See Results"}</button>
+            {deck.lesson && <button className="text-button" onClick={() => setReading(true)}>See in Lesson</button>}
             {q.kind === "typed" && !right && <button className="text-button" onClick={overrule}>I Was Right</button>}
           </div>
         </Feedback>
       )}</div>
+      {reading && <LessonDialog deck={deck} quote={q.quote} onClose={() => setReading(false)} />}
     </div>
   );
 }

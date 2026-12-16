@@ -45,8 +45,18 @@ test("writes from the text without waiting for the pictures, then covers those t
     asked.push(numbers(text));
     if (asked.length === 1) ready(fact(90));
     return numbers(text).map(ask);
-  }, undefined, later);
+  }, { later });
   assert.deepEqual(asked, [[0, 1, 2, 3, 4], [90]]);
   assert.equal(questions.length, 6);
   assert.ok(!partial);
+});
+test("a second look can only reword or drop, and a failed one changes nothing", async () => {
+  const write = async (text: string) => numbers(text).map(ask);
+  const answers = async (fixes: unknown) => (await coverLesson(lesson(4), "both", write, { review: async () => fixes })).questions.map((q) => q.question);
+  assert.deepEqual(await answers([{ n: 1, question: "Which object does room 0 hold?" }, { n: 2, question: "" }, { n: 3, question: "Is it item2?" }, { n: 99, question: "x" }]),
+    ["Which object does room 0 hold?", "What is in room 3?"]);
+  assert.equal((await answers("junk")).length, 4);
+  const failed = await coverLesson(lesson(4), "both", write, { review: async () => { throw new Error("busy"); } });
+  assert.equal(failed.questions.length, 4);
+  assert.equal(failed.lesson, lesson(4));
 });

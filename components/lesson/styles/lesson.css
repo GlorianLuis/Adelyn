@@ -1,0 +1,7 @@
+.dialog:has(.lesson-text) { width: min(680px, calc(100vw - 32px)); }
+.lesson-text { max-height: calc(100dvh - 220px); margin: 12px -8px 0; padding: 0 8px; overflow-y: auto; overscroll-behavior: contain; border-radius: 8px; }
+.lesson-text p { margin: 0 0 12px; font-weight: 400; line-height: 1.65; overflow-wrap: anywhere; }
+.lesson-text mark { padding: 2px 4px; margin: 0 -1px; border-radius: 6px; background: var(--brand); color: var(--on-brand); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+@media (max-width: 760px) { .dialog:has(.lesson-text) { width: 100%; } }
+/* Focused as soon as it opens, so the arrow keys scroll it. The usual thick ring would look like an error. */
+.lesson-text:focus-visible { outline: 1px solid var(--line); outline-offset: 0; }

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { applyShared, getState, onLocalChange } from "../decks/store";
+import { syncLessons } from "../lesson/saved";
 import { isShared, shared } from "./merge";
 
 /** "off" means no database is connected, so this browser is the only copy. */
@@ -27,6 +28,7 @@ async function sync() {
       if (!isShared(joined)) throw new Error("sync failed");
       applyShared(joined);
       setStatus("synced");
+      void syncLessons(getState().deleted);
     }
   } catch {
     setStatus("waiting");

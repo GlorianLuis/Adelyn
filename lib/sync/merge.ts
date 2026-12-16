@@ -28,6 +28,7 @@ function mergeDeck(a: Deck, b: Deck): Deck {
     sessions: joinById<Session>(a.sessions, b.sessions, (x, y) => (y.right > x.right ? y : x))
       .sort((x, y) => y.when.localeCompare(x.when) || y.id.localeCompare(x.id)),
     progress: newer.progress, progressAt: newer.progressAt,
+    ...(a.lesson || b.lesson ? { lesson: true } : {}),
   };
 }
 

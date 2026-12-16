@@ -15,6 +15,8 @@ export type Deck = {
   review: Record<string, Review>;
   sessions: Session[];
   progress?: Progress; progressAt: number;
+  /** Set when the lesson text was kept. The text itself is in lib/lesson/saved. */
+  lesson?: boolean;
 };
 export type FontSize = "default" | "large" | "larger";
 

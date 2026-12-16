@@ -1,7 +1,7 @@
 import { extractText, getDocumentProxy, inspectPages } from "unpdf";
 import { gateState } from "@/lib/gate/pass";
 import { coverLesson, uncovered } from "@/lib/quiz/cover";
-import { readPictures, writeQuestions, type Attachment, type Caller } from "@/lib/quiz/gemini";
+import { readPictures, reviewQuestions, writeQuestions, type Attachment, type Caller } from "@/lib/quiz/gemini";
 import type { Progress, QuizLine } from "@/lib/quiz/progress";
 import type { Style } from "@/lib/quiz/types";
 
@@ -95,9 +95,12 @@ async function makeQuiz(caller: Caller, files: File[], typed: string, style: Sty
     if (lesson.length > MAX_TEXT) return { error: TOO_LONG };
 
     tell({ step: "write", expect: uncovered(lesson, []).of });
-    const { questions, partial } = await coverLesson(lesson, style, (...part) => writeQuestions(caller, ...part), () => tell({ step: "check" }), later);
+    const { questions, partial, lesson: whole } = await coverLesson(lesson, style, (...part) => writeQuestions(caller, ...part), {
+      onCheck: () => tell({ step: "check" }), later,
+      review: (all, found) => { tell({ step: "review", drafted: found.length }); return reviewQuestions(caller, all, found); },
+    });
     if (!questions.length) return { error: "No questions matched your lesson closely enough. Try again or add more detail." };
-    return { questions, partial: partial || !!broken };
+    return { questions, partial: partial || !!broken, lesson: whole };
   } catch (error) {
     console.error("quiz failed", (error as { status?: number })?.status ?? "", error instanceof Error ? error.name : "");
     if (isBadKey(error)) return { error: "Gemini didn’t accept this key. Check it, or paste a new one.", needsKey: true };

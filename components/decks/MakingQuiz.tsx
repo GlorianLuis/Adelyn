@@ -17,7 +17,7 @@ const TIPS = [
   "You can tap any question in a deck to fix it.",
 ];
 const REPLIES = ["Hey!", "That tickles.", "I’m reading!", "Almost there.", "Again?", "Okay, one more."];
-const TITLES = { read: "Reading your lesson", write: "Writing your questions", check: "Looking for missed facts" };
+const TITLES = { read: "Reading your lesson", write: "Writing your questions", check: "Looking for missed facts", review: "Checking every question against your lesson" };
 
 /** Something to watch, and to poke, while Gemini works. The bar and the count are real. */
 export function MakingQuiz({ progress }: { progress: Progress }) {

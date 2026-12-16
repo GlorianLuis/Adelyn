@@ -2,13 +2,14 @@
 import { useRef, useState, type FormEvent } from "react";
 import { count, dayKey, deleteDeck, dueCount, niceDay, renameDeck, type Card, type Deck } from "@/lib/decks/store";
 import { nextDue, resumable } from "@/lib/decks/review";
+import { LessonDialog } from "../lesson/LessonDialog";
 import { Dialog } from "../shared/Dialog";
 import { Icon } from "../shared/icons";
 import { EditCard } from "./EditCard";
 import "./styles/decks.css";
 
 export function DeckDetail({ deck }: { deck: Deck }) {
-  const [open, setOpen] = useState<"rename" | "delete">();
+  const [open, setOpen] = useState<"rename" | "delete" | "lesson">();
   const [editing, setEditing] = useState<Card>();
   const [error, setError] = useState("");
   const name = useRef<HTMLInputElement>(null);
@@ -33,6 +34,10 @@ export function DeckDetail({ deck }: { deck: Deck }) {
         <p className="muted">{count(deck.questions.length, "question")}. {resume ? "You have a quiz in progress." : due ? `${due} to study now.` : next ? `All caught up. Next review: ${niceDay(next)}.` : ""}</p></div>
       <a className="primary" href={`#/study/${deck.id}${resume || due ? "" : "/all"}`}>{resume ? "Resume" : due ? "Study" : "Practice All"}</a>
     </div>
+    {deck.lesson && <div className="deck-lesson">
+      <button className="secondary" onClick={() => setOpen("lesson")}>Read Lesson</button>
+      <a className="text-button" href={`#/add/${deck.id}`}>Make New Questions</a>
+    </div>}
     <section className="sessions glass">
       <h2>Past Sessions</h2>
       {deck.sessions.length
@@ -53,6 +58,7 @@ export function DeckDetail({ deck }: { deck: Deck }) {
       <button className="text-button" onClick={() => setOpen("rename")}>Rename Deck</button>
       <button className="text-button delete" onClick={() => setOpen("delete")}>Delete Deck</button>
     </div>
+    {open === "lesson" && <LessonDialog deck={deck} onClose={close} />}
     {editing && <EditCard deckId={deck.id} card={editing} only={deck.questions.length === 1} onClose={() => setEditing(undefined)} />}
     {open === "rename" && (
       <Dialog title="Rename Deck" kind="sheet" onClose={close}>
@@ -66,7 +72,7 @@ export function DeckDetail({ deck }: { deck: Deck }) {
     )}
     {open === "delete" && (
       <Dialog title={`Delete ${deck.name}?`} onClose={close}>
-        <p className="muted">Its questions and past sessions will be gone from every device. Only a backup can bring them back.</p>
+        <p className="muted">Its questions, lesson and past sessions will be gone from every device. Only a backup can bring them back.</p>
         <div className="dialog-actions">
           <button className="secondary" onClick={close}>Cancel</button>
           <button className="danger" onClick={() => { location.hash = "#/"; deleteDeck(deck.id); }}>Delete</button>

@@ -1,5 +1,6 @@
 import type { Question, Style } from "./types.ts";
 import { keepFaithful, plain } from "./faithful.ts";
+import { applyFixes } from "./review.ts";
 import { wholeSentences } from "./sentence.ts";
 
 const SECTION = 10_000;
@@ -29,12 +30,20 @@ export function uncovered(lesson: string, questions: Question[]) {
 
 type Write = (text: string, style: Style, leftovers: boolean) => Promise<unknown>;
 
+type Extras = {
+  /** Runs before going back for missed lines. */
+  onCheck?: () => void;
+  /** Text still being read from pictures, so the rest of the lesson doesn't wait for it. */
+  later?: Promise<string>;
+  /** A second look at the finished questions. Returns the ones to reword or drop. */
+  review?: (lesson: string, questions: Question[]) => Promise<unknown>;
+};
+
 /**
  * Asks about every part of the lesson, then goes back once for the lines that
- * were missed. "later" is text still being read from pictures, so the rest of
- * the lesson doesn't wait for it. "partial" means a part failed, so coverage is not complete.
+ * were missed. "partial" means a part failed, so coverage is not complete.
  */
-export async function coverLesson(lesson: string, style: Style, write: Write, onCheck = () => {}, later: Promise<string> = Promise.resolve("")) {
+export async function coverLesson(lesson: string, style: Style, write: Write, { onCheck, later = Promise.resolve(""), review }: Extras = {}) {
   const ask = (text: string) => Promise.allSettled(sections(text).map((part) => write(part, style, false)));
   const [first, [extra, second]] = await Promise.all([ask(lesson), later.then(async (text) => [text, await ask(text)] as const)]);
   if (extra) lesson = `${lesson}\n\n${extra}`;
@@ -48,14 +57,18 @@ export async function coverLesson(lesson: string, style: Style, write: Write, on
   const missed = uncovered(lesson, questions);
   // After a failure, asking again right away would most likely fail too.
   if (!failed && missed.lines.length > missed.of * 0.1) {
-    onCheck();
+    onCheck?.();
     try {
       const more = await write(missed.lines.join("\n"), style, true);
       questions = keepFaithful([...raw, ...(Array.isArray(more) ? more : [])], lesson, style);
     } catch { partial = true; }
   }
+  if (review && questions.length) {
+    // The questions already passed every check, so without a second look they are still fine to use.
+    try { questions = applyFixes(questions, await review(lesson, questions), lesson, style); } catch { /* Busy or over the limit. */ }
+  }
   const whole = wholeSentences(lesson);
-  return { questions: inLessonOrder(questions, lesson).map((q) => ({ ...q, quote: whole(q.quote) })), partial };
+  return { questions: inLessonOrder(questions, lesson).map((q) => ({ ...q, quote: whole(q.quote) })), partial, lesson };
 }
 
 function inLessonOrder(questions: Question[], lesson: string) {

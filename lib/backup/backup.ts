@@ -2,7 +2,21 @@ import type { Shared } from "../decks/types.ts";
 import { upgradeDeck } from "../decks/upgrade.ts";
 import { isShared, merge, shared } from "../sync/merge.ts";
 
-export const backupText = (s: Shared) => JSON.stringify({ app: "adelyn", savedAt: new Date().toISOString(), ...shared(s) });
+/** Lesson texts by deck id. */
+export type Lessons = Record<string, string>;
+export const backupText = (s: Shared, lessons: Lessons = {}) => JSON.stringify({ app: "adelyn", savedAt: new Date().toISOString(), ...shared(s), lessons });
+
+/** The lessons in a file that readBackup accepted. Older backups have none. */
+export function readLessons(text: string): Lessons {
+  const { lessons } = JSON.parse(text);
+  return Object.fromEntries(Object.entries(lessons ?? {}).filter((l): l is [string, string] => typeof l[1] === "string"));
+}
+
+/** Other devices remember the old id as deleted, so a returning deck needs a new one. */
+export function returningId(id: string, deleted: string[]) {
+  while (deleted.includes(id)) id += "~";
+  return id;
+}
 
 /** Reads a backup file. Null when it isn't one, or is damaged. */
 export function readBackup(text: string): Shared | null {
@@ -16,11 +30,6 @@ export function readBackup(text: string): Shared | null {
 
 /** Adds a backup to what is here. Nothing is replaced or lost, and decks deleted since then come back. */
 export function restore(now: Shared, backup: Shared): Shared {
-  const decks = backup.decks.map((d) => {
-    let id = d.id;
-    // Other devices remember the old id as deleted, so a returning deck needs a new one.
-    while (now.deleted.includes(id)) id += "~";
-    return { ...d, id };
-  });
+  const decks = backup.decks.map((d) => ({ ...d, id: returningId(d.id, now.deleted) }));
   return merge(now, { ...backup, decks, deleted: [], today: "0001-01-01", answered: {}, readNotices: [] });
 }

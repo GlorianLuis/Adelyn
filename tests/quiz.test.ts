@@ -32,3 +32,7 @@ test("ignores capitals, accents, plurals, hyphens and number words", () => {
     assert.ok(same(a, b), `${a} / ${b}`);
   for (const [a, b] of [["mitosis", "meiosis"], ["-5", "5"], ["3.5", "35"], ["afferent", "efferent"], ["glass", "gla"], ["1898", "1896"]]) assert.ok(!same(a, b), `${a} / ${b}`);
 });
+test("drops a question that adds a name or number the lesson doesn't have", () => {
+  for (const question of ["Which gas did Joseph Priestley find plants release?", "Which gas makes up 21 percent of air?", "Which gas, named in 1777, is released?"]) assert.ok(!keeps({ question }), question);
+  for (const question of ["Which gas do Plants release?", "Which of the 3 is released?", "What gas is released when carbon dioxide is taken in?"]) assert.ok(keeps({ question }), question);
+});

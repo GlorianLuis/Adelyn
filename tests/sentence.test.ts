@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { wholeSentences } from "../lib/quiz/sentence.ts";
+import { paragraphs, wholeSentences } from "../lib/quiz/sentence.ts";
 import { splitByAnswer } from "../lib/quiz/highlight.ts";
 
 const lesson = `Quality of Life
@@ -37,4 +37,11 @@ test("marks the answer, whole words only and in any case", () => {
   assert.deepEqual(splitByAnswer("A physician's nation has Ion (ion).", "ion"), ["A physician's nation has ", "Ion", " (", "ion", ")."]);
   assert.deepEqual(splitByAnswer("It costs $5 (five).", "$5"), ["It costs ", "$5", " (five)."]);
   assert.deepEqual(splitByAnswer("No match", "x"), ["No match"]);
+});
+test("shows a lesson as paragraphs, headings and list items", () => {
+  assert.deepEqual(paragraphs(lesson).slice(0, 5), ["Quality of Life", "● Subjective appraisal of factors that make life worth living and contribute to a positive experience.", "● Medical Futility", "Assisted suicide",
+    "A person ends their own life with medication that was prescribed by a physician for that purpose. Dr. Cruz explained this in class. It is not the same as with-drawing treatment."]);
+  assert.deepEqual(paragraphs(""), []);
+  const notes = ["The first note has one whole sentence in it.", "The second note has one whole sentence too."];
+  assert.deepEqual(paragraphs(notes.join("\n")), notes);
 });
