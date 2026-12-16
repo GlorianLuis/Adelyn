@@ -1,0 +1,5 @@
+.gate { display: grid; place-items: center; min-height: 100dvh; padding: 24px; }
+.gate-panel { width: min(400px, 100%); padding: 32px; border-radius: 32px; text-align: center; }
+.gate-panel .buddy { margin: 0 auto 16px; }
+.gate-panel .field, .gate-panel .error { text-align: left; }
+.gate-panel .primary { width: 100%; margin-top: 16px; }

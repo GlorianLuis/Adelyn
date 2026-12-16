@@ -1,0 +1,57 @@
+import type { Question, Style } from "./types.ts";
+import { keepFaithful, plain } from "./faithful.ts";
+
+const SECTION = 10_000;
+const MOST_SECTIONS = 6;
+
+/** Cuts a long lesson into parts at line or sentence ends, so no part gets skimmed. */
+export function sections(lesson: string) {
+  const size = Math.max(SECTION, Math.ceil((lesson.length / MOST_SECTIONS) * 1.1));
+  const parts: string[] = [];
+  let rest = lesson;
+  while (rest.length > size) {
+    const window = rest.slice(0, size);
+    const cut = Math.max(window.lastIndexOf("\n"), window.lastIndexOf(". ") + 1);
+    const at = cut > size / 2 ? cut : size;
+    parts.push(rest.slice(0, at));
+    rest = rest.slice(at);
+  }
+  return [...parts, rest].map((p) => p.trim()).filter(Boolean);
+}
+
+/** The lines of the lesson that no question is based on yet. */
+export function uncovered(lesson: string, questions: Question[]) {
+  const quotes = questions.map((q) => plain(q.quote));
+  const lines = lesson.split(/(?<=[.!?])\s+|\n+/).map((l) => l.trim()).filter((l) => l.length >= 25);
+  return { lines: lines.filter((l) => { const p = plain(l); return !quotes.some((q) => q.includes(p) || p.includes(q)); }), of: lines.length };
+}
+
+type Write = (text: string, style: Style, leftovers: boolean) => Promise<unknown>;
+
+/**
+ * Asks about every part of the lesson, then goes back once for the lines that
+ * were missed. "partial" means a part failed, so coverage is not complete.
+ */
+export async function coverLesson(lesson: string, style: Style, write: Write) {
+  const results = await Promise.allSettled(sections(lesson).map((part) => write(part, style, false)));
+  const raw = results.flatMap((r) => (r.status === "fulfilled" && Array.isArray(r.value) ? r.value : []));
+  const failed = results.find((r) => r.status === "rejected");
+  if (failed && !raw.length) throw failed.reason;
+
+  let questions = keepFaithful(raw, lesson, style);
+  let partial = !!failed;
+  const missed = uncovered(lesson, questions);
+  // After a failure, asking again right away would most likely fail too.
+  if (!failed && missed.lines.length > missed.of * 0.1) {
+    try {
+      const more = await write(missed.lines.join("\n"), style, true);
+      questions = keepFaithful([...raw, ...(Array.isArray(more) ? more : [])], lesson, style);
+    } catch { partial = true; }
+  }
+  return { questions: inLessonOrder(questions, lesson), partial };
+}
+
+function inLessonOrder(questions: Question[], lesson: string) {
+  const source = plain(lesson);
+  return questions.map((q) => ({ q, at: source.indexOf(plain(q.quote)) })).sort((a, b) => a.at - b.at).map(({ q }) => q);
+}

@@ -1,0 +1,23 @@
+.quiz-top { display: flex; align-items: center; justify-content: space-between; }
+.bar { height: 12px; margin: 8px 0 32px; overflow: hidden; border-radius: 6px; background: var(--soft); }
+.bar i { display: block; height: 100%; border-radius: 6px; background: var(--brand-deep); transform-origin: left; transition: transform .8s var(--ease); }
+.answers { display: grid; gap: 12px; margin-top: 32px; }
+.answer { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 16px 24px; border-radius: 22px; text-align: left; transition: transform .3s var(--ease); }
+.answer:not(:disabled):hover { transform: translateY(-2px); }
+.answer:not(:disabled):active { transform: scale(.985); }
+.answer:disabled { cursor: default; color: var(--muted); }
+.answer.right, .answer.wrong { border-color: transparent; }
+.answer.right { background: var(--good-soft); color: var(--good); box-shadow: 0 0 0 2px var(--good); }
+.answer.wrong { background: var(--bad-soft); color: var(--bad); box-shadow: 0 0 0 2px var(--bad); }
+.ripple { position: absolute; width: 24px; height: 24px; margin: -12px; border: 1px solid currentColor; border-radius: 50%; opacity: .35; pointer-events: none; animation: ripple .8s ease-out forwards; }
+@keyframes ripple { to { transform: scale(28); opacity: 0; } }
+.feedback { margin-top: 24px; animation: rise .45s var(--ease); }
+.verdict { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; font-size: 1.125rem; }
+.good { color: var(--good); }
+.bad { color: var(--bad); }
+blockquote { margin: 4px 0 0; padding-left: 16px; border-left: 3px solid var(--brand-deep); font-weight: 400; overflow-wrap: anywhere; }
+.quiz-action { margin-top: 32px; text-align: center; }
+.results { display: grid; justify-items: center; padding: 32px 24px; border-radius: 32px; text-align: center; }
+.results h1 { margin-top: 24px; }
+.score { margin: 16px 0 8px; font-size: 4.5rem; line-height: 1; font-weight: 800; letter-spacing: -.04em; }
+.results .primary { margin: 24px 0 8px; }
