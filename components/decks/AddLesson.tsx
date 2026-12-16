@@ -2,6 +2,8 @@
 import { useRef, useState, type FormEvent } from "react";
 import { addDeck } from "@/lib/decks/store";
 import { ACCEPTS, prepare } from "@/lib/lesson/prepare";
+import { getKey } from "@/lib/settings/key";
+import { KeyDialog } from "../settings/KeyDialog";
 import { Buddy } from "../shared/icons";
 import { Select } from "../shared/Select";
 import "./styles/decks.css";
@@ -10,10 +12,12 @@ type Problem = { field: "title" | "text" | "send"; message: string };
 
 const styles = [{ value: "both", label: "Both" }, { value: "choice", label: "Multiple choice" }, { value: "typed", label: "Type the answer" }];
 
-export function AddLesson({ onMessage }: { onMessage: (message: string) => void }) {
+export function AddLesson({ hasServerKey, onMessage }: { hasServerKey: boolean; onMessage: (message: string) => void }) {
   const [problem, setProblem] = useState<Problem>();
   const [style, setStyle] = useState("both");
   const [names, setNames] = useState<string[]>([]);
+  // Asks for a key as soon as this opens, so nobody fills in a lesson and then gets stopped.
+  const [askKey, setAskKey] = useState<{ problem?: string; thenMake: boolean } | undefined>(() => (hasServerKey || getKey() ? undefined : { thenMake: false }));
   const [busy, setBusy] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   const error = (field: Problem["field"]) => <p className="error" role="alert">{problem?.field === field && problem.message}</p>;
@@ -32,6 +36,7 @@ export function AddLesson({ onMessage }: { onMessage: (message: string) => void 
     if (!title) return stop("title", "Give your deck a name.");
     if (!String(data.get("text")).trim() && !chosen.length) return stop("text", "Paste some notes or choose a file.");
     setProblem(undefined);
+    if (!hasServerKey && !getKey()) return setAskKey({ thenMake: true });
     setBusy(true);
     let skipped = false;
     try {
@@ -42,8 +47,9 @@ export function AddLesson({ onMessage }: { onMessage: (message: string) => void 
       for (const f of ready.files) data.append("file", f);
     } catch (problem) { return stop("send", (problem as Error).message); }
     try {
-      const res = await fetch("/api/quiz", { method: "POST", body: data });
+      const res = await fetch("/api/quiz", { method: "POST", body: data, headers: { "x-gemini-key": getKey() } });
       const body = await res.json().catch(() => null);
+      if (body?.needsKey) { setBusy(false); return setAskKey({ problem: body.error, thenMake: true }); }
       if (!res.ok || !body) return stop("send", body?.error ?? "Your questions couldn’t be made. Try again in a moment.");
       const { id, saved } = addDeck(title, body.questions);
       if (!saved) onMessage("This browser is out of space, so this deck won’t be kept after you close it.");
@@ -71,5 +77,9 @@ export function AddLesson({ onMessage }: { onMessage: (message: string) => void 
       {error("send")}
       <div className="center"><button className="primary">Make My Quiz</button></div>
     </form>
+    {askKey && <KeyDialog problem={askKey.problem} onClose={() => setAskKey(undefined)} onSaved={() => {
+      setAskKey(undefined);
+      if (askKey.thenMake) form.current?.requestSubmit();
+    }} />}
   </>;
 }

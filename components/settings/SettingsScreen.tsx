@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { count, setProfile, setSetting, type FontSize, type State } from "@/lib/decks/store";
 import { useSyncStatus, type SyncStatus } from "@/lib/sync/client";
+import { useKey } from "@/lib/settings/key";
+import { KeyDialog } from "./KeyDialog";
 import { BackupDialog } from "./BackupDialog";
 import { Dialog } from "../shared/Dialog";
 import { Icon, type IconName } from "../shared/icons";
@@ -33,11 +35,11 @@ const savedWhere: Record<SyncStatus, string> = {
   "signed-out": "Saved here. Sign in again to sync them.",
 };
 
-type Props = { state: State; hasPasscode: boolean; onMessage: (message: string) => void };
-export function SettingsScreen({ state, hasPasscode, onMessage }: Props) {
+type Props = { state: State; hasPasscode: boolean; hasServerKey: boolean; onMessage: (message: string) => void };
+export function SettingsScreen({ state, hasPasscode, hasServerKey, onMessage }: Props) {
   const { settings, profile } = state;
-  const sync = useSyncStatus();
-  const [open, setOpen] = useState<"font" | "account" | "backup" | "out">();
+  const sync = useSyncStatus(), key = useKey();
+  const [open, setOpen] = useState<"font" | "account" | "backup" | "key" | "out">();
   const close = () => setOpen(undefined);
   const toggle = (key: Key, icon: IconName, label: string, note?: string) =>
     <Switch icon={icon} label={label} note={note} on={settings[key]} onChange={(on) => setSetting({ [key]: on })} />;
@@ -63,6 +65,7 @@ export function SettingsScreen({ state, hasPasscode, onMessage }: Props) {
       <Switch icon="public" label="Decks are public" note="Not available yet" on={false} onChange={() => onMessage("Sharing isn’t available yet. Your decks are private.")} />
       <Opens icon="font" label="Font size" note={fonts.find(([id]) => id === settings.font)?.[1]} onClick={() => setOpen("font")} />
       <Opens icon="info" label="Account information" onClick={() => setOpen("account")} />
+      <Opens icon="key" label="Gemini key" note={key ? "Saved on this device" : hasServerKey ? "Already set up" : "Not added yet"} onClick={() => setOpen("key")} />
       <Opens icon="backup" label="Backup" note="Download or restore your decks" onClick={() => setOpen("backup")} />
       <Opens icon="out" label="Sign out" onClick={() => hasPasscode ? setOpen("out") : onMessage("There’s no passcode set here, so there’s nothing to sign out of.")} />
     </div>
@@ -84,6 +87,7 @@ export function SettingsScreen({ state, hasPasscode, onMessage }: Props) {
         <div className="dialog-actions"><button className="primary" onClick={close}>Done</button></div>
       </Dialog>
     )}
+    {open === "key" && <KeyDialog onClose={close} onSaved={() => { close(); onMessage("Your Gemini key works and is saved."); }} />}
     {open === "backup" && <BackupDialog state={state} onClose={close} />}
     {open === "out" && (
       <Dialog title="Sign out?" onClose={close}>

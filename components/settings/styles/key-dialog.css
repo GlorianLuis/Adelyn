@@ -1,0 +1,5 @@
+.key-link { width: 100%; margin-top: 20px; }
+.key-box { position: relative; }
+.key-box input { padding-right: 76px; }
+.key-box .text-button { position: absolute; top: 2px; right: 16px; }
+.key-remove { margin-right: auto; color: var(--bad); }

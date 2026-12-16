@@ -18,6 +18,7 @@ const paths = {
   public: <><path d="M5 5a14 14 0 0 1 14 14M5 11a8 8 0 0 1 8 8" /><circle cx="6" cy="18" r="1" /></>,
   font: <><path d="M3 18L8 6l5 12M4.7 14h6.6" /><path d="M14.5 18l3-7 3 7M15.5 16h4" /></>,
   info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8v.01" /></>,
+  key: <><circle cx="8" cy="15" r="4.5" /><path d="M11.5 11.5L20 3M16 7l3 3" /></>,
   backup: <><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5" /><path d="M4 16v2a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-2" /></>,
   out: <><path d="M10 4H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h3" /><path d="M9 12h11M16.5 8.5L20 12l-3.5 3.5" /></>,
 };

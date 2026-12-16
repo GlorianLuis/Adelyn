@@ -17,7 +17,7 @@ import "./styles/shell.css";
 
 const onHash = (run: () => void) => { addEventListener("hashchange", run); return () => removeEventListener("hashchange", run); };
 
-export function AppShell({ hasPasscode }: { hasPasscode: boolean }) {
+export function AppShell({ hasPasscode, hasServerKey }: { hasPasscode: boolean; hasServerKey: boolean }) {
   const state = useStore();
   const sync = useSyncStatus();
   const hash = useSyncExternalStore(onHash, () => location.hash, () => "");
@@ -83,8 +83,8 @@ export function AppShell({ hasPasscode }: { hasPasscode: boolean }) {
         </header>
         <div className="content">
           <main key={hash} className="enter">
-            {screen === "add" ? <AddLesson onMessage={setMessage} />
-              : screen === "settings" ? <SettingsScreen state={state} hasPasscode={hasPasscode} onMessage={setMessage} />
+            {screen === "add" ? <AddLesson hasServerKey={hasServerKey} onMessage={setMessage} />
+              : screen === "settings" ? <SettingsScreen state={state} hasPasscode={hasPasscode} hasServerKey={hasServerKey} onMessage={setMessage} />
               : screen === "study" && deck ? <Quiz deck={deck} all={mode === "all"} />
               : screen === "results" && deck ? <Results deck={deck} name={state.profile.name} />
               : screen === "deck" && deck ? <DeckDetail deck={deck} />
