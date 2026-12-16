@@ -3,3 +3,8 @@
 .key-box input { padding-right: 76px; }
 .key-box .text-button { position: absolute; top: 2px; right: 16px; }
 .key-remove { margin-right: auto; color: var(--bad); }
+.key-status { display: flex; align-items: center; gap: 8px; }
+.key-spin { flex: none; width: 16px; height: 16px; border: 2px solid var(--soft); border-top-color: var(--brand-text); border-radius: 50%; animation: key-spin .8s linear infinite; }
+@keyframes key-spin { to { transform: rotate(1turn); } }
+/* Edge adds its own eye icon, next to our Show button. */
+.key-box input::-ms-reveal { display: none; }
