@@ -5,6 +5,7 @@ import { dueCards, nextDue, resumable } from "@/lib/decks/review";
 import { isRight } from "@/lib/quiz/grade";
 import { react } from "@/lib/settings/feedback";
 import { Buddy } from "../shared/icons";
+import { Feedback } from "./Feedback";
 import "./styles/study.css";
 
 const shuffle = <T,>(list: T[]) => list.map((v) => [Math.random(), v] as const).sort((a, b) => a[0] - b[0]).map(([, v]) => v);
@@ -104,7 +105,7 @@ function Ask({ deck, card: q, run, onNext }: { deck: Deck; card: Card; run: Run;
   });
 
   return (
-    <div className="quiz enter">
+    <div className={`quiz enter ${done ? "done" : ""}`}>
       <div className="quiz-top"><a className="text-button" href="#/">Save and Exit</a><span className="muted">{step + 1} of {total}</span></div>
       <div className="bar"><i style={{ transform: `scaleX(${(step + (done ? 1 : 0)) / total})` }} /></div>
       <h1>{q.question}</h1>
@@ -125,17 +126,13 @@ function Ask({ deck, card: q, run, onNext }: { deck: Deck; card: Card; run: Run;
           {!done && <div className="quiz-action"><button className="primary">Check Answer</button></div>}
         </form>
       )}
-      <div aria-live="polite">{done && (
-        <div className="feedback">
-          <div className="verdict"><Buddy mood={right ? "impressed" : "pout"} size={88} />
-            <strong className={right ? "good" : "bad"}>{overruled ? "Marked correct. This answer will count from now on." : right ? "Correct!" : `Not quite. The answer is ${q.answer}.`}</strong></div>
-          <p className="muted small">From your lesson</p>
-          <blockquote>{q.quote}</blockquote>
+      <div className="quiz-result" aria-live="polite">{done && (
+        <Feedback question={q} right={right} overruled={overruled}>
           <div className="quiz-action">
             <button className="primary" onClick={next}>{step + 1 < total ? "Next Question" : "See Results"}</button>
             {q.kind === "typed" && !right && <button className="text-button" onClick={overrule}>I Was Right</button>}
           </div>
-        </div>
+        </Feedback>
       )}</div>
     </div>
   );

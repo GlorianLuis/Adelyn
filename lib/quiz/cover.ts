@@ -1,5 +1,6 @@
 import type { Question, Style } from "./types.ts";
 import { keepFaithful, plain } from "./faithful.ts";
+import { wholeSentences } from "./sentence.ts";
 
 const SECTION = 10_000;
 const MOST_SECTIONS = 6;
@@ -53,7 +54,8 @@ export async function coverLesson(lesson: string, style: Style, write: Write, on
       questions = keepFaithful([...raw, ...(Array.isArray(more) ? more : [])], lesson, style);
     } catch { partial = true; }
   }
-  return { questions: inLessonOrder(questions, lesson), partial };
+  const whole = wholeSentences(lesson);
+  return { questions: inLessonOrder(questions, lesson).map((q) => ({ ...q, quote: whole(q.quote) })), partial };
 }
 
 function inLessonOrder(questions: Question[], lesson: string) {

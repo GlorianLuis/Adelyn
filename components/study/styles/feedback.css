@@ -1,0 +1,34 @@
+.feedback { display: flex; flex-direction: column; height: 100%; padding-top: 20px; text-align: center; }
+.feedback > * { flex: none; }
+.feedback .quiz-action { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 24px; margin-top: 20px; }
+.verdict { font-size: 1.5rem; line-height: 1.25; font-weight: 800; letter-spacing: -.01em; text-wrap: balance; overflow-wrap: anywhere; animation: rise .45s var(--ease); }
+/* Cuts the buddy off at the top edge of the page, so it looks like it's behind it. */
+.feedback .peek { flex: 0 1000 112px; min-height: 0; margin-top: 12px; overflow: hidden; }
+.peek .buddy { margin: 0 auto; animation: peek .6s var(--ease) both .1s; }
+/* Only a very long sentence on a very small screen ever scrolls, inside the page. */
+.feedback .lesson-page { flex: 0 1 auto; min-height: 0; overflow-y: auto; width: 100%; max-width: 560px; margin: 0 auto; border-radius: 28px; text-align: left; background: var(--glass-solid); box-shadow: 0 0 0 1px var(--glass-line), inset 0 1px 0 var(--glass-edge), inset 0 -14px 24px -16px var(--glass-glow), var(--glass-shadow); }
+.lesson-page { padding: 28px 36px; }
+.lesson-page p { margin: 20px 0; font-size: 1.3125rem; line-height: 1.6; overflow-wrap: anywhere; }
+.lesson-page i { display: block; width: 92%; height: 8px; margin-top: 12px; border-radius: 4px; background: var(--soft); opacity: .75; }
+.lesson-page i:nth-of-type(2) { width: 64%; }
+.lesson-page i:nth-of-type(3) { width: 84%; }
+.lesson-page i:nth-of-type(4) { width: 48%; }
+/* The marker is drawn across the answer once the buddy is up. */
+.lesson-page mark { padding: 2px 4px; margin: 0 -1px; border-radius: 6px; background: linear-gradient(var(--brand), var(--brand)) no-repeat left / 100% 100%; color: var(--on-brand); font-weight: 700; -webkit-box-decoration-break: clone; box-decoration-break: clone; animation: marker .6s var(--ease) both .45s; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@keyframes peek { from { transform: translateY(112px); } }
+@keyframes marker { from { background-size: 0 100%; color: inherit; } }
+/* The less room there is, the lower the buddy sits and the fewer empty lines the page has. */
+@container result (max-height: 430px) { .lesson-page { padding: 16px 28px; } .lesson-page i { display: none; } .lesson-page p { margin: 0; } }
+@container result (max-height: 330px) {
+  .feedback { padding-top: 12px; }
+  .verdict { font-size: 1.25rem; }
+  .peek { margin-top: 4px; }
+  .lesson-page { padding: 12px 20px; border-radius: 20px; }
+  .lesson-page p { font-size: 1.0625rem; line-height: 1.5; }
+  .feedback .quiz-action { margin-top: 12px; }
+}
+.feedback .long { padding: 14px 20px; border-radius: 20px; }
+.long i { display: none; }
+.feedback .long p { margin: 0; font-size: 1rem; line-height: 1.5; }
+@container result (max-height: 330px) { .feedback .long { padding: 10px 14px; } .feedback .long p { font-size: .875rem; line-height: 1.45; } }
