@@ -46,6 +46,7 @@ function Ask({ deck, card: q, run, onNext }: { deck: Deck; card: Card; run: Run;
   const [ripple, setRipple] = useState({ x: 0, y: 0 });
   const [error, setError] = useState("");
   const input = useRef<HTMLInputElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const check = (value: string) => (q.kind === "choice" ? value === q.answer : isRight(q, value));
   const done = given !== undefined;
   const right = done && (overruled || check(given));
@@ -77,13 +78,15 @@ function Ask({ deck, card: q, run, onNext }: { deck: Deck; card: Card; run: Run;
     input.current?.focus();
   }
 
-  // Enter goes on after an answer (ark, 2026-12-16). Holding it down doesn't
+  // 1 to 4 pick an answer, and Enter goes on after it, so a quiz needs no mouse
+  // (ark, 2026-12-16). Shortcuts like Ctrl+1 are left alone. Holding Enter doesn't
   // skip ahead, and a focused button or open pop-up keeps its own Enter.
   const next = () => onNext([...run.right, right]);
   useEffect(() => {
-    if (!done) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Enter" || e.repeat || document.querySelector("dialog[open]")) return;
+      if (e.repeat || e.ctrlKey || e.altKey || e.metaKey || document.querySelector("dialog[open]")) return;
+      if (q.kind === "choice" && /^[1-9]$/.test(e.key)) return list.current?.querySelectorAll("button")[Number(e.key) - 1]?.click();
+      if (!done || e.key !== "Enter") return;
       if (e.target instanceof Element && e.target.closest("a, button:not(:disabled)")) return;
       e.preventDefault();
       next();
@@ -98,8 +101,9 @@ function Ask({ deck, card: q, run, onNext }: { deck: Deck; card: Card; run: Run;
       <div className="bar"><i style={{ transform: `scaleX(${(step + (done ? 1 : 0)) / total})` }} /></div>
       <h1>{q.question}</h1>
       {q.kind === "choice" ? (
-        <div className="answers">{options.map((o) => (
-          <button key={o} disabled={done} onClick={(e) => pick(e, o)} className={`answer glass ${done && o === q.answer ? "right" : done && o === given ? "wrong" : ""}`}>
+        <div className="answers" ref={list}>{options.map((o, i) => (
+          <button key={o} disabled={done} aria-keyshortcuts={String(i + 1)} onClick={(e) => pick(e, o)} className={`answer glass ${done && o === q.answer ? "right" : done && o === given ? "wrong" : ""}`}>
+            <kbd aria-hidden="true">{i + 1}</kbd>
             <span>{o}</span>
             {done && (o === q.answer ? <strong>Correct</strong> : o === given && <strong>Your pick</strong>)}
             {o === given && <i className="ripple" style={{ left: ripple.x, top: ripple.y }} />}
