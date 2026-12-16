@@ -15,7 +15,7 @@ function note(pitch: number, after: number, length: number, volume: number, rise
   tone.stop(at + length);
 }
 
-const tunes = { right: [660, 880], wrong: [300, 240], done: [523, 659, 784, 1047] };
+const tunes = { right: [660, 880], wrong: [300, 240], done: [523, 659, 784, 1047], poke: [494, 740] };
 
 export function react(kind: keyof typeof tunes) {
   const { sounds, haptics, quiet } = getState().settings;

@@ -1,0 +1,28 @@
+.making { padding: 24px 0; text-align: center; }
+.making-scene { position: relative; width: 280px; height: 268px; margin: 0 auto 24px; }
+/* The buddy stands behind the page, as if reading it. */
+.making-buddy { position: absolute; left: 50%; top: 24px; width: 200px; height: 176px; margin-left: -100px; border-radius: 48px; }
+.making-buddy .buddy { margin: 0 auto; animation: making-in .45s var(--ease); }
+.making-jump, .making-sway { display: block; }
+.making-sway { transform-origin: 50% 100%; animation: making-sway 3.2s ease-in-out infinite alternate; }
+.making-reply ~ .making-buddy .making-jump { animation: making-jump .55s var(--ease); }
+.making-page { position: absolute; inset: 148px 0 0; overflow: hidden; display: grid; align-content: center; gap: 12px; padding: 0 28px; border: 1px solid var(--glass-edge); border-radius: 24px; background: var(--glass-solid); box-shadow: 0 0 0 1px var(--glass-line), inset 0 1px 0 var(--glass-edge), inset 0 -14px 24px -16px var(--glass-glow), var(--glass-shadow); }
+.making-page i { height: 8px; border-radius: 4px; background: var(--soft); }
+.making-page i:nth-child(2) { width: 84%; }
+.making-page i:nth-child(3) { width: 93%; }
+.making-page i:nth-child(4) { width: 58%; }
+/* A soft light passes over the lines, like a reading finger. */
+.making-page b { position: absolute; inset: 0 auto 0 0; width: 45%; background: linear-gradient(90deg, transparent, var(--brand), transparent); opacity: .4; animation: making-read 2.6s ease-in-out infinite; }
+.making-card { position: absolute; right: 24px; top: 132px; display: grid; place-items: center; width: 40px; height: 48px; border-radius: 12px; background: var(--brand); color: var(--on-brand); font-size: 1.25rem; font-weight: 800; pointer-events: none; animation: making-card 1.1s var(--ease) forwards; }
+.making-reply { position: absolute; z-index: 2; left: 50%; top: -12px; padding: 8px 16px; border-radius: 18px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 12px 24px -12px rgba(90, 62, 0, .4); font-weight: 700; white-space: nowrap; transform: translateX(-50%); animation: making-reply .3s var(--ease); }
+.making-bar { width: min(320px, 100%); height: 12px; margin: 20px auto; overflow: hidden; border-radius: 6px; background: var(--soft); }
+.making-bar i { display: block; height: 100%; border-radius: 6px; background: var(--brand-deep); transition: transform 1s var(--ease); }
+.making-tip { min-height: 3em; margin: 0 auto 8px; max-width: 400px; font-weight: 600; text-wrap: balance; animation: rise .5s var(--ease); }
+@keyframes making-sway { from { transform: rotate(-3.5deg); } to { transform: rotate(3.5deg) translateY(-4px); } }
+@keyframes making-in { from { opacity: 0; transform: translateY(28px); } }
+@keyframes making-jump { 35% { transform: translateY(-26px) scale(1.04, .98); } 75% { transform: translateY(0) scale(1.05, .94); } }
+@keyframes making-read { from { transform: translateX(-110%); } to { transform: translateX(230%); } }
+@keyframes making-card { from { opacity: 0; transform: translateY(36px) rotate(-8deg) scale(.6); } 30% { opacity: 1; } to { opacity: 0; transform: translate(36px, -96px) rotate(14deg); } }
+@keyframes making-reply { from { opacity: 0; transform: translate(-50%, 10px) scale(.9); } }
+/* On phones only the buddy keeps moving, so slow ones stay smooth. */
+@media (max-width: 760px) { .making-page b { display: none; } }

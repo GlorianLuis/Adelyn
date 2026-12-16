@@ -32,7 +32,7 @@ type Write = (text: string, style: Style, leftovers: boolean) => Promise<unknown
  * Asks about every part of the lesson, then goes back once for the lines that
  * were missed. "partial" means a part failed, so coverage is not complete.
  */
-export async function coverLesson(lesson: string, style: Style, write: Write) {
+export async function coverLesson(lesson: string, style: Style, write: Write, onCheck = () => {}) {
   const results = await Promise.allSettled(sections(lesson).map((part) => write(part, style, false)));
   const raw = results.flatMap((r) => (r.status === "fulfilled" && Array.isArray(r.value) ? r.value : []));
   const failed = results.find((r) => r.status === "rejected");
@@ -43,6 +43,7 @@ export async function coverLesson(lesson: string, style: Style, write: Write) {
   const missed = uncovered(lesson, questions);
   // After a failure, asking again right away would most likely fail too.
   if (!failed && missed.lines.length > missed.of * 0.1) {
+    onCheck();
     try {
       const more = await write(missed.lines.join("\n"), style, true);
       questions = keepFaithful([...raw, ...(Array.isArray(more) ? more : [])], lesson, style);

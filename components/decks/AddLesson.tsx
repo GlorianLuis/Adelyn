@@ -2,15 +2,19 @@
 import { useRef, useState, type FormEvent } from "react";
 import { addDeck } from "@/lib/decks/store";
 import { ACCEPTS, prepare } from "@/lib/lesson/prepare";
+import { readLines, type Progress } from "@/lib/quiz/progress";
+import { react } from "@/lib/settings/feedback";
 import { getKey } from "@/lib/settings/key";
 import { KeyDialog } from "../settings/KeyDialog";
-import { Buddy } from "../shared/icons";
 import { Select } from "../shared/Select";
+import { MakingQuiz } from "./MakingQuiz";
 import "./styles/decks.css";
 
 type Problem = { field: "title" | "text" | "send"; message: string };
 
 const styles = [{ value: "both", label: "Both" }, { value: "choice", label: "Multiple choice" }, { value: "typed", label: "Type the answer" }];
+
+const start: Progress = { step: "read", drafted: 0, expect: 0, waiting: false };
 
 export function AddLesson({ hasServerKey, onMessage }: { hasServerKey: boolean; onMessage: (message: string) => void }) {
   const [problem, setProblem] = useState<Problem>();
@@ -18,6 +22,7 @@ export function AddLesson({ hasServerKey, onMessage }: { hasServerKey: boolean; 
   const [names, setNames] = useState<string[]>([]);
   // Asks for a key as soon as this opens, so nobody fills in a lesson and then gets stopped.
   const [askKey, setAskKey] = useState<{ problem?: string; thenMake: boolean } | undefined>(() => (hasServerKey || getKey() ? undefined : { thenMake: false }));
+  const [progress, setProgress] = useState<Progress>(start);
   const [busy, setBusy] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   const error = (field: Problem["field"]) => <p className="error" role="alert">{problem?.field === field && problem.message}</p>;
@@ -37,6 +42,7 @@ export function AddLesson({ hasServerKey, onMessage }: { hasServerKey: boolean; 
     if (!String(data.get("text")).trim() && !chosen.length) return stop("text", "Paste some notes or choose a file.");
     setProblem(undefined);
     if (!hasServerKey && !getKey()) return setAskKey({ thenMake: true });
+    setProgress(start);
     setBusy(true);
     let skipped = false;
     try {
@@ -48,9 +54,10 @@ export function AddLesson({ hasServerKey, onMessage }: { hasServerKey: boolean; 
     } catch (problem) { return stop("send", (problem as Error).message); }
     try {
       const res = await fetch("/api/quiz", { method: "POST", body: data, headers: { "x-gemini-key": getKey() } });
-      const body = await res.json().catch(() => null);
-      if (body?.needsKey) { setBusy(false); return setAskKey({ problem: body.error, thenMake: true }); }
-      if (!res.ok || !body) return stop("send", body?.error ?? "Your questions couldn’t be made. Try again in a moment.");
+      const body = !res.body ? undefined : res.headers.get("Content-Type")?.includes("ndjson") ? await readLines(res.body, setProgress) : await res.json().catch(() => undefined);
+      if (body && "needsKey" in body && body.needsKey) { setBusy(false); return setAskKey({ problem: body.error, thenMake: true }); }
+      if (!body || !("questions" in body)) return stop("send", body?.error ?? "Your questions couldn’t be made. Try again in a moment.");
+      react("done");
       const { id, saved } = addDeck(title, body.questions);
       if (!saved) onMessage("This browser is out of space, so this deck won’t be kept after you close it.");
       else if (body.partial) onMessage("Part of this lesson couldn’t be covered. For full coverage, delete this deck and try again later.");
@@ -61,7 +68,7 @@ export function AddLesson({ hasServerKey, onMessage }: { hasServerKey: boolean; 
 
   return <>
     <h1>Add Lesson</h1>
-    {busy && <div className="making" role="status"><Buddy mood="impressed" size={168} /><h2>Reading your lesson</h2><p className="muted">Making a question for every fact. Long lessons can take a few minutes, so keep this page open.</p></div>}
+    {busy && <MakingQuiz progress={progress} />}
     <form ref={form} onSubmit={make} noValidate hidden={busy}>
       <label className="field" htmlFor="title">Deck name</label>
       <input id="title" name="title" type="text" maxLength={60} placeholder="Biology chapter 3" aria-invalid={problem?.field === "title"} />

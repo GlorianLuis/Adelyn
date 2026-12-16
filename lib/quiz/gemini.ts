@@ -4,13 +4,18 @@ import type { Style } from "./types.ts";
 const model = () => process.env.GEMINI_MODEL || "gemini-4-hydrogen";
 const client = (apiKey: string) => new GoogleGenAI({ apiKey });
 
+/** The key to use, and who to tell while waiting. "onDraft" gets how many more questions were written. */
+export type Caller = { apiKey: string; onDraft: (more: number) => void; onWait: (waiting: boolean) => void };
+
 const RETRY_AFTER = Number(process.env.GEMINI_RETRY_MS) || 40_000;
 
 /** The free tier limits requests per minute, so a refused request waits once and tries again. */
-async function withRetry<T>(ask: () => Promise<T>) {
+async function withRetry<T>({ onWait }: Caller, ask: () => Promise<T>) {
   return ask().catch(async (error) => {
     if (error?.status !== 429 && error?.status !== 503) throw error;
+    onWait(true);
     await new Promise((done) => setTimeout(done, RETRY_AFTER));
+    onWait(false);
     return ask();
   });
 }
@@ -37,8 +42,21 @@ const kinds: Record<Style, string> = {
   typed: 'Every question has kind "typed".',
 };
 
-export async function writeQuestions(apiKey: string, lesson: string, style: Style, leftovers: boolean): Promise<unknown> {
-  const result = await withRetry(() => client(apiKey).models.generateContent({
+/** Collects a streamed answer, counting the questions as they arrive. A failed try takes its count back. */
+async function readAll({ onDraft }: Caller, stream: AsyncIterable<{ text?: string }>) {
+  let text = "", counted = 0;
+  try {
+    for await (const chunk of stream) {
+      text += chunk.text ?? "";
+      const now = text.split(/"quote"\s*:/).length - 1;
+      if (now > counted) { onDraft(now - counted); counted = now; }
+    }
+    return text;
+  } catch (error) { onDraft(-counted); throw error; }
+}
+
+export async function writeQuestions(caller: Caller, lesson: string, style: Style, leftovers: boolean): Promise<unknown> {
+  const text = await withRetry(caller, async () => readAll(caller, await client(caller.apiKey).models.generateContentStream({
     model: model(),
     contents: `<lesson>\n${lesson}\n</lesson>`,
     config: {
@@ -59,16 +77,16 @@ Rules:
 - Cover everything. Go through the lesson line by line and write one question for every separate fact, name, date, number, term, definition, cause, step and list item. There is no limit on how many. Do not stop early or pick only the main ideas.
 - Skip page numbers, headings, instructions and anything that is not a fact to learn.${leftovers ? "\n- These lines were missed the first time. Skip any line that does not make sense by itself." : ""}`,
     },
-  }));
-  return JSON.parse(result.text ?? "[]");
+  })));
+  return JSON.parse(text || "[]");
 }
 
 export type Attachment = { data: string; mimeType: string };
 const COPY = "word for word, in reading order. Keep labels next to what they describe, and put each table row on one line. Do not summarize, explain, correct or add anything. If there is no text, reply with nothing.";
 
 /** Reads the words in photos, scans and diagrams. "picturesOnly" skips a PDF's normal text, which is read without AI. */
-export async function readPictures(apiKey: string, files: Attachment[], picturesOnly: boolean) {
-  const result = await withRetry(() => client(apiKey).models.generateContent({
+export async function readPictures(caller: Caller, files: Attachment[], picturesOnly: boolean) {
+  const result = await withRetry(caller, () => client(caller.apiKey).models.generateContent({
     model: model(),
     contents: [{ role: "user", parts: [
       ...files.map((inlineData) => ({ inlineData })),
