@@ -15,6 +15,7 @@
 .top .logo { margin-right: auto; font-size: 1.5rem; }
 .chip { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; height: 48px; padding: 0 12px; border-radius: 24px; font-weight: 700; }
 .content { display: grid; grid-template-columns: minmax(0, 720px) 320px; justify-content: center; align-items: start; gap: 40px; padding: 40px 24px 80px; }
+.whole .content { grid-template-columns: minmax(0, 1400px); padding: 16px 24px; }
 .tabs { display: none; }
 .toast-area { position: fixed; z-index: 30; left: 50%; bottom: 32px; width: max-content; max-width: calc(100vw - 32px); transform: translateX(-50%); }
 .toast { padding: 16px 24px; border-radius: 20px; background: #2e2410; color: #fff6e0; box-shadow: 0 16px 40px -16px rgba(0, 0, 0, .5); animation: rise .35s var(--ease); }
@@ -28,8 +29,8 @@
   .shell { display: block; }
   .side { display: none; }
   .top { position: sticky; top: 0; z-index: 5; display: flex; padding: 8px 16px; background: var(--page); }
-  .content { padding: 8px 16px 120px; }
-  .tabs { position: fixed; z-index: 10; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); }
+  .content, .whole .content { padding: 8px 16px 120px; }
+  .tabs { position: fixed; z-index: 10; inset: auto 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 8px 4px calc(8px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); }
   .tabs :is(a, button) { display: grid; justify-items: center; gap: 2px; min-height: 52px; padding: 4px 0; border-radius: 16px; color: var(--muted); font-size: .8125rem; font-weight: 600; }
   .tabs svg { color: var(--ink); }
   .tabs [aria-current] { background: var(--soft); color: var(--ink); }

@@ -31,12 +31,12 @@ export function BackupDialog({ state, onClose }: { state: State; onClose: () => 
     const { deleted } = getState();
     for (const [id, lesson] of Object.entries(readLessons(text))) await keepLesson(returningId(id, deleted), lesson);
     const saved = update(() => restore(getState(), backup));
-    setResult(saved ? { ok: true, message: `Restored ${count(backup.decks.length, "deck")}.` } : { ok: false, message: "This browser is out of space, so the restored decks won’t be kept." });
+    setResult(saved ? { ok: true, message: `Restored ${count(backup.decks.length, "deck")}${backup.events.length ? ` and ${count(backup.events.length, "event")}` : ""}.` } : { ok: false, message: "This browser is out of space, so the restored decks won’t be kept." });
   }
 
   return (
     <Dialog title="Backup" kind="sheet" onClose={onClose}>
-      <p className="muted">A backup has all your decks, lessons, scores and streak days. Restoring adds them to what’s here, and nothing gets replaced.</p>
+      <p className="muted">A backup has all your decks, lessons, scores, streak days and calendar events. Restoring adds them to what’s here, and nothing gets replaced.</p>
       <div className="backup-actions">
         <button className="primary" onClick={download}>Download Backup</button>
         <button className="secondary" onClick={() => picker.current?.click()}>Restore From File</button>

@@ -34,7 +34,7 @@ test("upgrades decks from the first version, keeping progress", () => {
   assert.deepEqual(upgradeDeck(d, 0), d);
 });
 
-const all = (more: Partial<Shared> = {}): Shared => ({ decks: [], deleted: [], profile: { name: "A", goal: 10, changedAt: 0 }, streakDays: [], today, answered: {}, readNotices: [], ...more });
+const all = (more: Partial<Shared> = {}): Shared => ({ decks: [], deleted: [], profile: { name: "A", goal: 10, changedAt: 0 }, streakDays: [], today, answered: {}, readNotices: [], events: [], removedEvents: [], ...more });
 test("a backup restores deleted decks once and keeps newer work", () => {
   const file = readBackup(backupText(all({ decks: [deck()], streakDays: ["2026-12-01"], deleted: ["newer"] })))!;
   const now = all({ deleted: ["d"], decks: [deck({ id: "newer" })], answered: { me: 3 } });

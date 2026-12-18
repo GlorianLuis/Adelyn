@@ -7,6 +7,7 @@ const stickers = {
   decks: { back: "M10 3.5h8a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3z", body: "M6 8h8a3 3 0 0 1 3 3v6.5a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3z", lines: "M6.8 12.5h6.4M6.8 16h3.8" },
   study: { body: "M7 5.4v13.2a1.5 1.5 0 0 0 2.3 1.27l10.3-6.6a1.5 1.5 0 0 0 0-2.54L9.3 4.13A1.5 1.5 0 0 0 7 5.4z" },
   add: { body: "M9 3.5h6A5.5 5.5 0 0 1 20.5 9v6a5.5 5.5 0 0 1-5.5 5.5H9A5.5 5.5 0 0 1 3.5 15V9A5.5 5.5 0 0 1 9 3.5z", lines: "M12 8v8M8 12h8" },
+  calendar: { body: "M6.5 5h11a3 3 0 0 1 3 3v9.5a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z", lines: "M3.5 10h17M8 3v4M16 3v4M8 14h.1M12 14h.1M16 14h.1M8 17h.1M12 17h.1" },
   flame: { body: "M12.8 2.2c.5 4 6.2 6 6.2 11.8a7 7 0 0 1-14 0c0-2.7 1.2-4.6 2.8-5.9.2 1.5.8 2.4 1.7 2.8 0-3.5 1-6.4 3.3-8.7z", lines: "M12 18.3c-1.5 0-2.6-1-2.6-2.4 0-1.3 1.3-2 2.1-3.3 1.3.9 3.1 1.9 3.1 3.3 0 1.4-1.1 2.4-2.6 2.4z" },
   bell: { body: BELL, lines: "M9 11.5a3 3 0 0 1 2.6-3M10 21.5h4" },
   quiet: { body: BELL, lines: "M10 21.5h4M4 3.5l16 17" },
@@ -21,7 +22,7 @@ const stickers = {
   out: { body: "M7 3.5h4.5A2.5 2.5 0 0 1 14 6v12a2.5 2.5 0 0 1-2.5 2.5H7A2.5 2.5 0 0 1 4.5 18V6A2.5 2.5 0 0 1 7 3.5z", lines: "M11 12h10M17.8 8.6L21.2 12l-3.4 3.4" },
 } satisfies Record<string, Art>;
 /* Small marks inside controls stay plain lines. */
-const marks = { down: "M6 9l6 6 6-6", close: "M6 6l12 12M18 6L6 18", check: "M5 12.5l4.5 4.5L19 7.5", next: "M9 5l7 7-7 7" };
+const marks = { down: "M6 9l6 6 6-6", close: "M6 6l12 12M18 6L6 18", check: "M5 12.5l4.5 4.5L19 7.5", next: "M9 5l7 7-7 7", prev: "M15 5l-7 7 7 7", plus: "M12 5v14M5 12h14" };
 export type IconName = keyof typeof stickers | keyof typeof marks;
 
 export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {

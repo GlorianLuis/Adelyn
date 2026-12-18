@@ -18,19 +18,27 @@ export function Select({ label, name, options, value, onChange }: Props) {
   // The list is pinned to the screen, so it closes rather than drift from its button.
   useEffect(() => {
     if (!open) return;
-    const close = () => list.current?.hidePopover();
+    const close = (e: Event) => { if (e.target !== list.current) list.current?.hidePopover(); };
     addEventListener("scroll", close, true);
     addEventListener("resize", close);
     return () => { removeEventListener("scroll", close, true); removeEventListener("resize", close); };
   }, [open]);
 
+  // A long list, such as times, follows the highlighted choice.
+  useEffect(() => {
+    const menu = list.current!, top = active * 48;
+    if (open && top < menu.scrollTop) menu.scrollTop = top;
+    else if (open && top + 64 > menu.scrollTop + menu.clientHeight) menu.scrollTop = top + 64 - menu.clientHeight;
+  }, [open, active]);
+
   function place() {
     const box = button.current!.getBoundingClientRect(), menu = list.current!;
-    const height = options.length * 48 + 16;
+    const height = Math.min(options.length, 6) * 48 + 16;
     const above = box.bottom + height + 16 > innerHeight && box.top > height + 16;
     menu.style.left = `${box.left}px`;
     menu.style.width = `${box.width}px`;
     menu.style.top = `${above ? box.top - height - 8 : box.bottom + 8}px`;
+    menu.style.maxHeight = `${height}px`;
     setActive(chosen);
   }
   function choose(i: number) {

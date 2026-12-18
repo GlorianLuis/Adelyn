@@ -1,3 +1,5 @@
+import { isEvent } from "../calendar/calendar.ts";
+import type { CalendarEvent } from "../calendar/types.ts";
 import type { Card, Deck, Review, Session, Shared } from "../decks/types.ts";
 
 const union = (a: string[], b: string[]) => [...new Set([...a, ...b])].sort();
@@ -45,6 +47,11 @@ export function merge(a: Shared, b: Shared): Shared {
   const answered: Record<string, number> = {};
   for (const s of current) for (const [device, n] of Object.entries(s.answered)) answered[device] = Math.max(answered[device] ?? 0, n);
 
+  // Data saved before the calendar existed has no events.
+  const removedEvents = union(a.removedEvents ?? [], b.removedEvents ?? []);
+  const events = joinById<CalendarEvent>(a.events ?? [], b.events ?? [], (x, y) => (y.changedAt > x.changedAt ? y : x))
+    .filter((e) => !removedEvents.includes(e.id)).sort((x, y) => x.id.localeCompare(y.id));
+
   const profile = b.profile.changedAt > a.profile.changedAt ? b.profile : a.profile;
   const reached = total(answered) >= profile.goal ? [today] : [];
   return {
@@ -52,14 +59,15 @@ export function merge(a: Shared, b: Shared): Shared {
     deleted, profile, today, answered,
     streakDays: union(union(a.streakDays, b.streakDays), reached),
     readNotices: current.reduce<string[]>((all, s) => union(all, s.readNotices), []),
+    events, removedEvents,
   };
 }
 
 export const total = (answered: Record<string, number>) => Object.values(answered).reduce((sum, n) => sum + n, 0);
 
 export function shared(s: Shared): Shared {
-  const { decks, deleted, profile, streakDays, today, answered, readNotices } = s;
-  return { decks, deleted, profile, streakDays, today, answered, readNotices };
+  const { decks, deleted, profile, streakDays, today, answered, readNotices, events = [], removedEvents = [] } = s;
+  return { decks, deleted, profile, streakDays, today, answered, readNotices, events, removedEvents };
 }
 
 /** A shape check, so one bad request or file cannot damage the saved copy. */
@@ -77,5 +85,6 @@ export function isShared(v: unknown): v is Shared {
   return !!s && typeof s === "object" && texts(s.deleted) && texts(s.streakDays) && texts(s.readNotices)
     && /^\d{4}-\d\d-\d\d$/.test(s.today) && !!s.answered && Object.values(s.answered).every(Number.isFinite)
     && text(s.profile?.name) && Number.isFinite(s.profile.goal) && Number.isFinite(s.profile.changedAt)
-    && Array.isArray(s.decks) && s.decks.every(isDeck);
+    && Array.isArray(s.decks) && s.decks.every(isDeck)
+    && (s.events === undefined || (Array.isArray(s.events) && s.events.every(isEvent))) && (s.removedEvents === undefined || texts(s.removedEvents));
 }

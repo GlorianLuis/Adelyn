@@ -28,8 +28,9 @@ export function readBackup(text: string): Shared | null {
   } catch { return null; }
 }
 
-/** Adds a backup to what is here. Nothing is replaced or lost, and decks deleted since then come back. */
+/** Adds a backup to what is here. Nothing is replaced or lost, and decks and events deleted since then come back. */
 export function restore(now: Shared, backup: Shared): Shared {
   const decks = backup.decks.map((d) => ({ ...d, id: returningId(d.id, now.deleted) }));
-  return merge(now, { ...backup, decks, deleted: [], today: "0001-01-01", answered: {}, readNotices: [] });
+  const events = backup.events.map((e) => ({ ...e, id: returningId(e.id, now.removedEvents), deckId: e.deckId && returningId(e.deckId, now.deleted) }));
+  return merge(now, { ...backup, decks, events, deleted: [], removedEvents: [], today: "0001-01-01", answered: {}, readNotices: [] });
 }

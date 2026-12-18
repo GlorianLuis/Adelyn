@@ -1,3 +1,4 @@
+import type { CalendarEvent, CalendarView } from "../calendar/types.ts";
 import type { Question } from "../quiz/types.ts";
 
 export type Session = { id: string; when: string; right: number; of: number };
@@ -31,7 +32,10 @@ export type Shared = {
   /** Questions answered today, counted per device so the totals can be added up. */
   answered: Record<string, number>;
   readNotices: string[];
+  events: CalendarEvent[];
+  /** Ids of deleted events, so another device does not bring them back. */
+  removedEvents: string[];
 };
 /** These stay on the device: a phone and a computer can differ. */
-export type Settings = { sounds: boolean; haptics: boolean; dark: boolean; quiet: boolean; reminders: boolean; font: FontSize };
+export type Settings = { sounds: boolean; haptics: boolean; dark: boolean; quiet: boolean; reminders: boolean; font: FontSize; calendar: CalendarView };
 export type State = Shared & { settings: Settings };

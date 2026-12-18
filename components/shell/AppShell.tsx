@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
 import { count, dueCount, streakLength, studyNext, useStore } from "@/lib/decks/store";
 import { startSync, useSyncStatus } from "@/lib/sync/client";
+import { Calendar } from "../calendar/Calendar";
 import { AddLesson } from "../decks/AddLesson";
 import { DeckDetail } from "../decks/DeckDetail";
 import { DeckList } from "../decks/DeckList";
@@ -50,7 +51,7 @@ export function AppShell({ hasPasscode, hasServerKey }: { hasPasscode: boolean; 
   const deck = state.decks.find((d) => d.id === id);
   const next = studyNext(state);
   const study = next ? `#/study/${next.id}` : "#/add";
-  const onDecks = !["settings", "add"].includes(screen);
+  const onDecks = !["settings", "add", "calendar"].includes(screen);
   const streak = streakLength(state);
   const due = state.decks.reduce((n, d) => n + dueCount(d), 0);
   const unread = state.settings.quiet ? 0 : unreadNotices(state).length;
@@ -69,6 +70,7 @@ export function AppShell({ hasPasscode, hasServerKey }: { hasPasscode: boolean; 
           <a className="nav" href="#/" aria-current={here(onDecks)}><Icon name="decks" size={28} /><span>My Decks</span></a>
           <a className="nav" href={study}><Icon name="study" size={28} /><span>Study</span>{due > 0 && <b aria-label={`${due} to study`}>{due}</b>}</a>
           <a className="nav" href="#/add" aria-current={here(screen === "add")}><Icon name="add" size={28} /><span>Add Lesson</span></a>
+          <a className="nav" href="#/calendar" aria-current={here(screen === "calendar")}><Icon name="calendar" size={28} /><span>Calendar</span></a>
           <button className="nav" aria-haspopup="dialog" onClick={() => setStreakOpen(true)}>{flame}<span>Streak</span>{streak > 0 && <b>{count(streak, "day")}</b>}</button>
           <button className="nav" aria-expanded={noticesOpen} onClick={openNotices}><Icon name={bell} size={28} /><span>Reminders</span>{unread > 0 && <b aria-label={`${unread} unread`}>{unread}</b>}</button>
           <a className="nav last" href="#/settings" aria-current={here(screen === "settings")}><Icon name="settings" size={28} /><span>Settings</span></a>
@@ -76,7 +78,7 @@ export function AppShell({ hasPasscode, hasServerKey }: { hasPasscode: boolean; 
         </nav>
       </aside>
 
-      <div className={`stage ${["study", "results", "settings", "add"].includes(screen) ? "focused" : ""}`}>
+      <div className={`stage ${["study", "results", "settings", "add"].includes(screen) ? "focused" : screen === "calendar" ? "whole" : ""}`}>
         <header className="top">
           {logo}
           <button className="chip glass" aria-expanded={noticesOpen} aria-label={`Reminders, ${unread} unread`} onClick={openNotices}><Icon name={bell} size={26} />{unread > 0 && <span className="unread" />}</button>
@@ -85,18 +87,20 @@ export function AppShell({ hasPasscode, hasServerKey }: { hasPasscode: boolean; 
           <main key={hash} className="enter">
             {screen === "add" ? <AddLesson hasServerKey={hasServerKey} from={deck?.lesson ? deck : undefined} onMessage={setMessage} />
               : screen === "settings" ? <SettingsScreen state={state} hasServerKey={hasServerKey} onMessage={setMessage} onSignOut={askSignOut} />
+              : screen === "calendar" ? <Calendar state={state} open={id} onMessage={setMessage} />
               : screen === "study" && deck ? <Quiz deck={deck} all={mode === "all"} />
               : screen === "results" && deck ? <Results deck={deck} name={state.profile.name} />
               : screen === "deck" && deck ? <DeckDetail deck={deck} />
               : <DeckList decks={state.decks} checking={sync === "checking"} />}
           </main>
-          <StreakPanel state={state} />
+          {screen !== "calendar" && <StreakPanel state={state} />}
         </div>
       </div>
 
       <nav className="tabs" aria-label="Main">
         <a href="#/" aria-current={here(onDecks)}><Icon name="decks" size={28} />Decks</a>
         <a href={study}><Icon name="study" size={28} />Study</a>
+        <a href="#/calendar" aria-current={here(screen === "calendar")}><Icon name="calendar" size={28} />Calendar</a>
         <button aria-haspopup="dialog" onClick={() => setStreakOpen(true)}>{flame}Streak</button>
         <a href="#/settings" aria-current={here(screen === "settings")}><Icon name="settings" size={28} />Settings</a>
       </nav>

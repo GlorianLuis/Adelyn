@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { eventsOn, timeText } from "../calendar/calendar";
 import { dropLesson, keepLesson } from "../lesson/saved";
 import type { Question } from "../quiz/types";
 import { merge, total } from "../sync/merge";
@@ -19,8 +20,8 @@ export function dayKey(ago = 0) {
 }
 
 const empty = (): State => ({
-  decks: [], deleted: [], profile: { name: "Adelyn", goal: 10, changedAt: 0 }, streakDays: [], today: dayKey(), answered: {}, readNotices: [],
-  settings: { sounds: true, haptics: true, dark: false, quiet: false, reminders: true, font: "default" },
+  decks: [], deleted: [], profile: { name: "Adelyn", goal: 10, changedAt: 0 }, streakDays: [], today: dayKey(), answered: {}, readNotices: [], events: [], removedEvents: [],
+  settings: { sounds: true, haptics: true, dark: false, quiet: false, reminders: true, font: "default", calendar: "month" },
 });
 
 let state: State | null = null;
@@ -165,8 +166,11 @@ export function niceDay(day: string) {
 
 export type Notice = { id: string; title: string; text: string; href: string };
 export function notices(s: State): Notice[] {
-  if (!s.settings.reminders || !s.decks.length) return [];
+  if (!s.settings.reminders) return [];
   const out: Notice[] = [];
+  for (const [when, day] of [["Today", s.today], ["Tomorrow", dayKey(-1)]])
+    for (const e of eventsOn(s.events, day)) out.push({ id: `event-${e.id}-${day}`, title: e.title, text: e.start ? `${when} at ${timeText(e.start)}.` : `${when}, all day.`, href: `#/calendar/${day}` });
+  if (!s.decks.length) return out;
   const n = streakLength(s);
   const next = studyNext(s);
   if (s.streakDays.includes(s.today)) out.push({ id: "reached", title: "Daily goal reached", text: `Your streak is now ${count(n, "day")}.`, href: "#/" });
