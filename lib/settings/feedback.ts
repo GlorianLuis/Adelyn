@@ -4,15 +4,35 @@ import { getState } from "../decks/store";
 let audio: AudioContext | null = null;
 const context = () => { audio ??= new AudioContext(); void audio.resume(); return audio; };
 
-function note(pitch: number, after: number, length: number, volume: number) {
+function note(pitch: number, after: number, length: number, volume: number, to?: AudioNode) {
   const a = context(), tone = a.createOscillator(), gain = a.createGain(), at = a.currentTime + after;
   tone.frequency.value = pitch;
   gain.gain.setValueAtTime(0.0001, at);
   gain.gain.linearRampToValueAtTime(volume, at + 0.02);
   gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
-  tone.connect(gain).connect(a.destination);
+  tone.connect(gain).connect(to ?? a.destination);
   tone.start(at);
   tone.stop(at + length);
+}
+
+/** Gets sound ready during a tap, so it can play later on its own. */
+export const wakeSound = () => { context(); };
+
+const RING = 20, EVERY = 1.25;
+/**
+ * The timer's beep: three short ones, over and over for 20 seconds. They're all planned
+ * on the sound clock at once, because a hidden tab is too slow to play them one by one.
+ * Returns a way to stop it, or nothing when sound is off.
+ */
+export function ring(onEnd: () => void) {
+  const { sounds, haptics, quiet } = getState().settings;
+  if (haptics && !quiet) navigator.vibrate?.([200, 100, 200, 100, 200]);
+  if (!sounds || quiet) return undefined;
+  const a = context(), out = a.createGain();
+  out.connect(a.destination);
+  for (let at = 0; at < RING; at += EVERY) for (const i of [0, 1, 2]) note(1046, at + i * 0.2, 0.15, 0.3, out);
+  const timer = setTimeout(onEnd, RING * 1000);
+  return () => { clearTimeout(timer); out.disconnect(); };
 }
 
 const tunes = { right: [660, 880], wrong: [300, 240], done: [523, 659, 784, 1047], poke: [494, 740] };

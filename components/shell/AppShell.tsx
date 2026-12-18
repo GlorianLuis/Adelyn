@@ -13,6 +13,8 @@ import { StreakDialog } from "../streak/StreakDialog";
 import { StreakPanel } from "../streak/StreakPanel";
 import { Quiz } from "../study/Quiz";
 import { Results } from "../study/Results";
+import { TimerAlert, TimerButton } from "../timer/TimerParts";
+import { TimerDialog } from "../timer/TimerDialog";
 import { Notifications, unreadNotices } from "./Notifications";
 import "./styles/shell.css";
 
@@ -28,6 +30,7 @@ export function AppShell({ hasPasscode, hasServerKey }: { hasPasscode: boolean; 
   const [, screen = "", id = "", mode = ""] = hash.split("/");
   const [streakOpen, setStreakOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [timerOpen, setTimerOpen] = useState(false);
   const [noticesOpen, setNoticesOpen] = useState(false);
   const opener = useRef<HTMLElement>(null);
   const openNotices = (e: MouseEvent<HTMLElement>) => { opener.current = e.currentTarget; setNoticesOpen(!noticesOpen); };
@@ -75,6 +78,7 @@ export function AppShell({ hasPasscode, hasServerKey }: { hasPasscode: boolean; 
           <a className="nav" href={study}><Icon name="study" size={28} /><span>Study</span>{due > 0 && <b aria-label={`${due} to study`}>{due}</b>}</a>
           <a className="nav" href="#/add" aria-current={here(screen === "add")}><Icon name="add" size={28} /><span>Add Lesson</span></a>
           <a className="nav" href="#/calendar" aria-current={here(screen === "calendar")}><Icon name="calendar" size={28} /><span>Calendar</span></a>
+          <TimerButton onClick={() => setTimerOpen(true)} />
           <button className="nav" aria-haspopup="dialog" onClick={() => setStreakOpen(true)}>{flame}<span>Streak</span>{streak > 0 && <b>{count(streak, "day")}</b>}</button>
           <button className="nav" aria-expanded={noticesOpen} onClick={openNotices}><Icon name={bell} size={28} /><span>Reminders</span>{unread > 0 && <b aria-label={`${unread} unread`}>{unread}</b>}</button>
           <a className="nav last" href="#/settings" aria-current={here(screen === "settings")}><Icon name="settings" size={28} /><span>Settings</span></a>
@@ -85,6 +89,7 @@ export function AppShell({ hasPasscode, hasServerKey }: { hasPasscode: boolean; 
       <div className={`stage ${["study", "results", "settings", "add"].includes(screen) ? "focused" : screen === "calendar" ? "whole" : ""}`}>
         <header className="top">
           {logo}
+          <TimerButton chip onClick={() => setTimerOpen(true)} />
           <button className="chip glass" aria-expanded={noticesOpen} aria-label={`Reminders, ${unread} unread`} onClick={openNotices}><Icon name={bell} size={26} />{unread > 0 && <span className="unread" />}</button>
         </header>
         <div className="content">
@@ -109,6 +114,9 @@ export function AppShell({ hasPasscode, hasServerKey }: { hasPasscode: boolean; 
         <a href="#/settings" aria-current={here(screen === "settings")}><Icon name="settings" size={28} />Settings</a>
       </nav>
       {streakOpen && <StreakDialog state={state} study={study} onClose={() => setStreakOpen(false)} />}
+      {/* In a quiz the focus doesn't stay on the timer's button, so Enter and the number keys still answer. */}
+      {timerOpen && <TimerDialog state={state} onClose={() => { setTimerOpen(false); if (screen === "study" && document.activeElement instanceof HTMLElement) document.activeElement.blur(); }} />}
+      <TimerAlert hidden={timerOpen} />
       {noticesOpen && <Notifications state={state} onClose={closeNotices} />}
       {signingOut && <SignOutDialog onClose={() => setSigningOut(false)} onMessage={setMessage} />}
       <div className="toast-area" role="status">{message && <p className="toast">{message.text}{message.undo && <button onClick={() => { showMessage(undefined); message.undo?.(); }}>Undo</button>}</p>}</div>
