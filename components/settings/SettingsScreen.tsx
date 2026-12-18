@@ -17,14 +17,14 @@ const fonts: [FontSize, string][] = [["default", "Default"], ["large", "Large"],
 
 function Switch({ icon, label, note, on, onChange }: Row & { on: boolean; onChange: (on: boolean) => void }) {
   return (
-    <label className="setting"><Icon name={icon} />
+    <label className="setting"><Icon name={icon} size={28} />
       <span>{label}{note && <small>{note}</small>}</span>
       <input type="checkbox" role="switch" className="switch" checked={on} onChange={(e) => onChange(e.target.checked)} />
     </label>
   );
 }
 function Opens({ icon, label, note, onClick }: Row & { onClick: () => void }) {
-  return <button className="setting" onClick={onClick}><Icon name={icon} /><span>{label}{note && <small>{note}</small>}</span><Icon name="next" /></button>;
+  return <button className="setting" onClick={onClick}><Icon name={icon} size={28} /><span>{label}{note && <small>{note}</small>}</span><Icon name="next" /></button>;
 }
 
 const savedWhere: Record<SyncStatus, string> = {
@@ -35,38 +35,31 @@ const savedWhere: Record<SyncStatus, string> = {
   "signed-out": "Saved here. Sign in again to sync them.",
 };
 
-type Props = { state: State; hasPasscode: boolean; hasServerKey: boolean; onMessage: (message: string) => void };
-export function SettingsScreen({ state, hasPasscode, hasServerKey, onMessage }: Props) {
+type Props = { state: State; hasServerKey: boolean; onMessage: (message: string) => void; onSignOut: () => void };
+export function SettingsScreen({ state, hasServerKey, onMessage, onSignOut }: Props) {
   const { settings, profile } = state;
   const sync = useSyncStatus(), key = useKey();
-  const [open, setOpen] = useState<"font" | "account" | "backup" | "key" | "out">();
+  const [open, setOpen] = useState<"font" | "account" | "backup" | "key">();
   const close = () => setOpen(undefined);
   const toggle = (key: Key, icon: IconName, label: string, note?: string) =>
     <Switch icon={icon} label={label} note={note} on={settings[key]} onChange={(on) => setSetting({ [key]: on })} />;
 
-  async function signOut() {
-    try {
-      if ((await fetch("/api/session", { method: "DELETE" })).ok) return location.reload();
-    } catch { /* Falls through to the message. */ }
-    close();
-    onMessage("You couldn’t be signed out. Check your internet and try again.");
-  }
-
   return <>
     <h1>Settings</h1>
     <div className="settings glass">
+      <h2>Sound and Look</h2>
       {toggle("sounds", "sound", "Sounds")}
       {toggle("haptics", "haptics", "Haptics", "Works on Android phones")}
       {toggle("dark", "moon", "Dark mode")}
-      {toggle("quiet", "quiet", "Do not disturb", "Mutes sounds, haptics and the bell")}
-      <Switch icon="mail" label="Email reminders" note="Not available yet" on={false} onChange={() => onMessage("Email reminders aren’t available yet.")} />
-      {toggle("reminders", "bell", "Card reminder notifications", "Shown under the bell")}
-      <Switch icon="public" label="Decks are public" note="Not available yet" on={false} onChange={() => onMessage("Sharing isn’t available yet. Your decks are private.")} />
       <Opens icon="font" label="Font size" note={fonts.find(([id]) => id === settings.font)?.[1]} onClick={() => setOpen("font")} />
-      <Opens icon="info" label="Account information" onClick={() => setOpen("account")} />
+      <h2>Reminders</h2>
+      {toggle("reminders", "bell", "Study reminders", "Shown inside the app")}
+      {toggle("quiet", "quiet", "Do not disturb", "Mutes sounds, haptics and reminders")}
+      <h2>Yours</h2>
+      <Opens icon="account" label="Account" note={profile.name} onClick={() => setOpen("account")} />
       <Opens icon="key" label="Gemini key" note={key ? "Saved on this device" : hasServerKey ? "Already set up" : "Not added yet"} onClick={() => setOpen("key")} />
       <Opens icon="backup" label="Backup" note="Download or restore your decks" onClick={() => setOpen("backup")} />
-      <Opens icon="out" label="Sign out" onClick={() => hasPasscode ? setOpen("out") : onMessage("There’s no passcode set here, so there’s nothing to sign out of.")} />
+      <Opens icon="out" label="Sign out" onClick={onSignOut} />
     </div>
 
     {open === "font" && (
@@ -78,7 +71,7 @@ export function SettingsScreen({ state, hasPasscode, hasServerKey, onMessage }: 
       </Dialog>
     )}
     {open === "account" && (
-      <Dialog title="Account information" kind="sheet" onClose={close}>
+      <Dialog title="Account" kind="sheet" onClose={close}>
         <label className="field" htmlFor="name">Name</label>
         <input id="name" type="text" maxLength={24} defaultValue={profile.name} onChange={(e) => setProfile({ name: e.target.value.trim() || "Adelyn" })} />
         <Select label="Daily goal" options={goals} value={String(profile.goal)} onChange={(goal) => setProfile({ goal: Number(goal) })} />
@@ -88,11 +81,5 @@ export function SettingsScreen({ state, hasPasscode, hasServerKey, onMessage }: 
     )}
     {open === "key" && <KeyDialog onClose={close} onSaved={() => { close(); onMessage("Your Gemini key works and is saved."); }} />}
     {open === "backup" && <BackupDialog state={state} onClose={close} />}
-    {open === "out" && (
-      <Dialog title="Sign out?" onClose={close}>
-        <p className="muted">Your decks stay saved in this browser.</p>
-        <div className="dialog-actions"><button className="secondary" onClick={close}>Cancel</button><button className="primary" onClick={signOut}>Sign Out</button></div>
-      </Dialog>
-    )}
   </>;
 }

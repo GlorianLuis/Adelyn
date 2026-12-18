@@ -3,8 +3,7 @@
 .streak-today { display: flex; align-items: center; gap: 16px; padding: 14px 16px; border-radius: 24px; background: var(--tint); }
 .streak-today strong { font-size: 1.125rem; }
 .streak-today p { margin: 0; }
-.ring { position: relative; display: grid; place-items: center; flex: none; color: #d9480f; }
-[data-theme="dark"] .ring { color: #ff9d42; }
+.ring { position: relative; display: grid; place-items: center; flex: none; }
 .ring > * { grid-area: 1 / 1; }
 .ring circle { fill: none; stroke: var(--soft); stroke-width: 7; }
 .ring .ring-done { stroke: var(--brand-deep); stroke-linecap: round; transform: rotate(-90deg); transform-origin: center; transition: stroke-dasharray .8s var(--ease); }

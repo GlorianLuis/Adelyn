@@ -1,4 +1,4 @@
-.streak { position: sticky; top: 88px; padding: 24px; border-radius: 32px; }
+.streak { position: sticky; top: 40px; padding: 24px; border-radius: 32px; }
 .streak-top { display: flex; align-items: center; justify-content: space-between; }
 .streak-count { font-size: 4rem; line-height: 1; font-weight: 800; letter-spacing: -.04em; }
 .streak ul { display: grid; grid-template-columns: repeat(7, 1fr); margin: 20px 0; }

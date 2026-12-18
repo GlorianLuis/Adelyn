@@ -1,32 +1,39 @@
-const paths = {
-  decks: <><rect x="3" y="8" width="14" height="12" rx="3" /><path d="M7 4h11a3 3 0 0 1 3 3v9" /></>,
-  settings: <><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /><circle cx="12" cy="12" r="3" /></>,
-  bell: <><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 21h4" /></>,
-  flame: <path d="M12 3c.5 3.5 5.5 5.5 5.5 11a5.5 5.5 0 0 1-11 0c0-2 .9-3.500 2-4.500.3 1.500 1 2.200 1.800 2.500C10 9 10.500 5.500 12 3z" />,
-  down: <path d="M6 9l6 6 6-6" />,
-  close: <path d="M6 6l12 12M18 6L6 18" />,
-  add: <path d="M12 5v14M5 12h14" />,
-  study: <path d="M8 5l11 7-11 7z" />,
-  check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
-  next: <path d="M9 5l7 7-7 7" />,
-  sound: <><path d="M4 9.5v5h3.5l4.500 4v-13l-4.500 4z" /><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10" /></>,
-  haptics: <><rect x="8" y="4" width="8" height="16" rx="2" /><path d="M4.5 8.5v7M19.5 8.5v7" /></>,
-  moon: <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" />,
-  quiet: <><path d="M8.5 6.200A6 6 0 0 1 18 11v4M6 11v5l-1.5 2H17" /><path d="M10 21h4M4 4l16 16" /></>,
-  mail: <><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M4 7.5l8 6 8-6" /></>,
-  public: <><path d="M5 5a14 14 0 0 1 14 14M5 11a8 8 0 0 1 8 8" /><circle cx="6" cy="18" r="1" /></>,
-  font: <><path d="M3 18L8 6l5 12M4.7 14h6.6" /><path d="M14.5 18l3-7 3 7M15.5 16h4" /></>,
-  info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8v.01" /></>,
-  key: <><circle cx="8" cy="15" r="4.5" /><path d="M11.5 11.5L20 3M16 7l3 3" /></>,
-  backup: <><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5" /><path d="M4 16v2a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-2" /></>,
-  out: <><path d="M10 4H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h3" /><path d="M9 12h11M16.5 8.5L20 12l-3.5 3.5" /></>,
-};
-export type IconName = keyof typeof paths;
+type Art = { back?: string; body: string; lines?: string };
+
+const BELL = "M6 16.2V11a6 6 0 0 1 12 0v5.2l1.5 1.9a.6.6 0 0 1-.5.9H5a.6.6 0 0 1-.5-.9z";
+/* Dark outlines over a yellow shape that sits a little off, like a printed sticker (ark, 2026-12-18).
+   "back" is a second shape behind the body, and "lines" have no yellow under them. */
+const stickers = {
+  decks: { back: "M10 3.5h8a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3z", body: "M6 8h8a3 3 0 0 1 3 3v6.5a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3z", lines: "M6.8 12.5h6.4M6.8 16h3.8" },
+  study: { body: "M7 5.4v13.2a1.5 1.5 0 0 0 2.3 1.27l10.3-6.6a1.5 1.5 0 0 0 0-2.54L9.3 4.13A1.5 1.5 0 0 0 7 5.4z" },
+  add: { body: "M9 3.5h6A5.5 5.5 0 0 1 20.5 9v6a5.5 5.5 0 0 1-5.5 5.5H9A5.5 5.5 0 0 1 3.5 15V9A5.5 5.5 0 0 1 9 3.5z", lines: "M12 8v8M8 12h8" },
+  flame: { body: "M12.8 2.2c.5 4 6.2 6 6.2 11.8a7 7 0 0 1-14 0c0-2.7 1.2-4.6 2.8-5.9.2 1.5.8 2.4 1.7 2.8 0-3.5 1-6.4 3.3-8.7z", lines: "M12 18.3c-1.5 0-2.6-1-2.6-2.4 0-1.3 1.3-2 2.1-3.3 1.3.9 3.1 1.9 3.1 3.3 0 1.4-1.1 2.4-2.6 2.4z" },
+  bell: { body: BELL, lines: "M9 11.5a3 3 0 0 1 2.6-3M10 21.5h4" },
+  quiet: { body: BELL, lines: "M10 21.5h4M4 3.5l16 17" },
+  settings: { body: "M10.16 5.14L10.45 2.73L13.55 2.73L13.84 5.14L15.55 5.85L17.46 4.35L19.65 6.54L18.15 8.45L18.86 10.16L21.27 10.45L21.27 13.55L18.86 13.84L18.15 15.55L19.65 17.46L17.46 19.65L15.55 18.15L13.84 18.86L13.55 21.27L10.45 21.27L10.16 18.86L8.45 18.15L6.54 19.65L4.35 17.46L5.85 15.55L5.14 13.84L2.73 13.55L2.73 10.45L5.14 10.16L5.85 8.45L4.35 6.54L6.54 4.35L8.45 5.85z", lines: "M12 9.3a2.7 2.7 0 1 0 0 5.4a2.7 2.7 0 1 0 0-5.4z" },
+  sound: { body: "M3.5 10.4v3.2A1.4 1.4 0 0 0 4.9 15h2.3l3.7 3.3a.9.9 0 0 0 1.5-.7V6.4a.9.9 0 0 0-1.5-.7L7.2 9H4.9a1.4 1.4 0 0 0-1.4 1.4z", lines: "M15.8 9.3a4 4 0 0 1 0 5.4M18.4 6.8a7.5 7.5 0 0 1 0 10.4" },
+  haptics: { body: "M10 3h4a2.5 2.5 0 0 1 2.5 2.5v13A2.5 2.5 0 0 1 14 21h-4a2.5 2.5 0 0 1-2.5-2.5v-13A2.5 2.5 0 0 1 10 3z", lines: "M11 17.8h2M4.2 8.5v7M1.8 10.5v3M19.8 8.5v7M22.2 10.5v3" },
+  moon: { body: "M20.2 14.6A8.6 8.6 0 1 1 9.6 3.7a.6.6 0 0 1 .8.8 7.3 7.3 0 0 0 9.3 9.3.6.6 0 0 1 .5.8z", lines: "M17 4.2v3.6M15.2 6h3.6" },
+  font: { body: "M8 4h8a4.5 4.5 0 0 1 4.5 4.5v7A4.5 4.5 0 0 1 16 20H8a4.5 4.5 0 0 1-4.5-4.5v-7A4.5 4.5 0 0 1 8 4z", lines: "M8.3 16.2L12 7.8l3.7 8.4M9.7 13.3h4.6" },
+  account: { body: "M12 3.2a4.3 4.3 0 1 0 0 8.6a4.3 4.3 0 1 0 0-8.6zM4.8 20.8a.9.9 0 0 1-.9-1C4.4 16.2 7.8 14 12 14s7.6 2.2 8.1 5.8a.9.9 0 0 1-.9 1z" },
+  key: { body: "M8 10.2a5 5 0 1 0 0 10a5 5 0 1 0 0-10z", lines: "M7.2 15.9v.1M11.7 11.7L20 3.4M16.2 7.2l3 3M13.8 9.6l1.8 1.8" },
+  backup: { body: "M7.3 19.5a4.8 4.8 0 0 1-.7-9.55 6 6 0 0 1 11.5 1.15A4.25 4.25 0 0 1 17.4 19.5z", lines: "M12 10.8v5.4M9.7 14.1l2.3 2.3 2.3-2.3" },
+  out: { body: "M7 3.5h4.5A2.5 2.5 0 0 1 14 6v12a2.5 2.5 0 0 1-2.5 2.5H7A2.5 2.5 0 0 1 4.5 18V6A2.5 2.5 0 0 1 7 3.5z", lines: "M11 12h10M17.8 8.6L21.2 12l-3.4 3.4" },
+} satisfies Record<string, Art>;
+/* Small marks inside controls stay plain lines. */
+const marks = { down: "M6 9l6 6 6-6", close: "M6 6l12 12M18 6L6 18", check: "M5 12.5l4.5 4.5L19 7.5", next: "M9 5l7 7-7 7" };
+export type IconName = keyof typeof stickers | keyof typeof marks;
 
 export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
+  const art: Art | undefined = name in stickers ? stickers[name as keyof typeof stickers] : undefined;
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {paths[name]}
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={art ? 1.7 : 2} strokeLinecap="round" strokeLinejoin="round" overflow="visible" aria-hidden="true">
+      {art ? <>
+        <path className="icon-fill" stroke="none" transform="translate(1.5 1.4)" fillRule="nonzero" d={(art.back ?? "") + art.body} />
+        {art.back && <path d={art.back} />}
+        <path className={art.back ? "icon-front" : undefined} d={art.body} />
+        {art.lines && <path d={art.lines} />}
+      </> : <path d={marks[name as keyof typeof marks]} />}
     </svg>
   );
 }

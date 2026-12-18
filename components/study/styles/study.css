@@ -1,6 +1,6 @@
 /* After an answer, everything fits on one screen without scrolling (ark, 2026-12-16).
    The quiz takes the height that's left, and its parts shrink to fit in it. */
-.quiz { --around: 112px; }
+.quiz { --around: 64px; }
 .quiz h1 { font-size: 1.5rem; }
 .quiz.done { display: flex; flex-direction: column; height: calc(100dvh - var(--around)); min-height: 440px; container: quiz / size; }
 .quiz.done > * { flex: none; }

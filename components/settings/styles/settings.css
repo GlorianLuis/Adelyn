@@ -1,5 +1,6 @@
 .settings { margin-top: 24px; padding: 8px 24px; border-radius: 32px; }
-.setting { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 76px; padding: 12px 0; text-align: left; cursor: pointer; }
+.settings h2 { padding: 20px 0 4px; color: var(--muted); font-size: .9375rem; font-weight: 600; }
+.setting { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 68px; padding: 12px 0; text-align: left; cursor: pointer; }
 .setting + .setting { border-top: 1px solid var(--line); }
 .setting > span { flex: 1; min-width: 0; }
 .setting small { display: block; color: var(--muted); font-size: .875rem; font-weight: 400; }
