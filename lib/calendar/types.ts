@@ -1,4 +1,4 @@
-export type EventKind = "study" | "exam" | "class" | "assignment" | "personal";
+export type EventKind = "study" | "exam" | "class" | "assignment" | "personal" | "other";
 export type Repeat = "none" | "daily" | "weekdays" | "weekly" | "monthly" | "yearly";
 export type CalendarView = "month" | "week" | "day" | "schedule";
 

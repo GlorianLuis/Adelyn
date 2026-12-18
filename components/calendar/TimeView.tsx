@@ -51,7 +51,7 @@ export function TimeView({ state, days, actions }: { state: State; days: string[
             {sideBySide(eventsOn(state.events, day).filter((e) => e.start)).map(({ event, column, of }) => {
               const start = minutes(event.start), long = minutes(event.end) - start;
               return (
-                <button key={event.id} className={`time-event kind-${event.kind} ${long < 45 ? "short" : ""}`} draggable={event.repeat === "none"} title={event.title}
+                <button key={event.id} className={`time-event kind-${event.kind} ${long < 45 ? "short" : ""}`} draggable title={event.title}
                   style={{ top: (start / 60) * HOUR, height: (Math.max(30, long) / 60) * HOUR - 2, left: `${(column / of) * 100}%`, width: `calc(${100 / of}% - 4px)` }}
                   onDragStart={(e) => { e.dataTransfer.setData("text/plain", event.title); actions.onDrag(event, day, minuteAt(e)); }}
                   onClick={(e) => { e.stopPropagation(); actions.onOpen(event, day); }}>

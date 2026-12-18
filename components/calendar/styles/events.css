@@ -3,6 +3,7 @@
 .kind-class { --kind: #7cc3df; }
 .kind-assignment { --kind: #95cb74; }
 .kind-personal { --kind: #bfa9ea; }
+.kind-other { --kind: #c9bfa8; }
 
 .event-chip { display: flex; align-items: center; gap: 5px; width: 100%; height: 25px; margin-bottom: 2px; padding: 0 8px; overflow: hidden; border-radius: 9px; background: var(--kind); color: #2e2410; font-size: .8125rem; font-weight: 600; text-align: left; white-space: nowrap; }
 .event-chip span { overflow: hidden; text-overflow: ellipsis; }
@@ -28,6 +29,15 @@
 .day-row:hover, a.review-line:hover { background: var(--tint); }
 .review-line { flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin: 4px 0; border: 1.5px dashed var(--brand-deep); font-weight: 600; overflow-wrap: anywhere; }
 .time-all .review-line { min-height: 44px; padding: 4px 12px; }
+
+.title-hint { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.title-hint p { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.title-hint .text-button { flex: none; }
+.title-hint + .kinds .field { margin-top: 0; }
+.event-search { margin-top: 16px; }
+.search-results { height: min(360px, 45dvh); margin: 8px -12px 0; overflow-y: auto; scrollbar-width: thin; }
+.search-results > p { padding: 4px 12px; }
+.search-results .past { opacity: .75; }
 
 .event-form .field { margin-top: 16px; }
 /* Save stays in view while the form scrolls. */

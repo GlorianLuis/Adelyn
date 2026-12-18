@@ -22,7 +22,7 @@ const stickers = {
   out: { body: "M7 3.5h4.5A2.5 2.5 0 0 1 14 6v12a2.5 2.5 0 0 1-2.5 2.5H7A2.5 2.5 0 0 1 4.5 18V6A2.5 2.5 0 0 1 7 3.5z", lines: "M11 12h10M17.8 8.6L21.2 12l-3.4 3.4" },
 } satisfies Record<string, Art>;
 /* Small marks inside controls stay plain lines. */
-const marks = { down: "M6 9l6 6 6-6", close: "M6 6l12 12M18 6L6 18", check: "M5 12.5l4.5 4.5L19 7.5", next: "M9 5l7 7-7 7", prev: "M15 5l-7 7 7 7", plus: "M12 5v14M5 12h14" };
+const marks = { down: "M6 9l6 6 6-6", close: "M6 6l12 12M18 6L6 18", check: "M5 12.5l4.5 4.5L19 7.5", next: "M9 5l7 7-7 7", prev: "M15 5l-7 7 7 7", plus: "M12 5v14M5 12h14", search: "M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13zM15.3 15.3L20 20" };
 export type IconName = keyof typeof stickers | keyof typeof marks;
 
 export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {

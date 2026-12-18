@@ -4,7 +4,7 @@ import type { CalendarEvent, EventKind, Repeat } from "./types.ts";
 
 export const KINDS: { value: EventKind; label: string }[] = [
   { value: "study", label: "Study" }, { value: "exam", label: "Exam" }, { value: "class", label: "Class" },
-  { value: "assignment", label: "Assignment" }, { value: "personal", label: "Personal" },
+  { value: "assignment", label: "Assignment" }, { value: "personal", label: "Personal" }, { value: "other", label: "Other" },
 ];
 export const REPEATS: { value: Repeat; label: string }[] = [
   { value: "none", label: "Doesn’t repeat" }, { value: "daily", label: "Every day" }, { value: "weekdays", label: "Monday to Friday" },
@@ -89,6 +89,9 @@ export function moved(e: CalendarEvent, shift: number, start?: number): Calendar
   const length = minutes(e.end) - minutes(e.start), from = Math.max(0, Math.min(start, 1440 - length));
   return { ...next, start: clock(from), end: clock(from + length) };
 }
+
+/** One day of a repeating event, as an event of its own. */
+export const onlyDay = (series: CalendarEvent, day: string, id: string): CalendarEvent => ({ ...series, id, day, endDay: day, repeat: "none", until: "", skipped: [] });
 
 /** A shape check for synced data and backup files. */
 export function isEvent(v: unknown): v is CalendarEvent {

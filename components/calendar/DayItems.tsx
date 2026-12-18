@@ -7,7 +7,7 @@ export type Actions = {
   onOpen: (event: CalendarEvent, day: string) => void;
   onNew: (day: string, start?: number) => void;
   onDay: (day: string) => void;
-  /** Only one-time events can be dragged. A repeating one would move on every day. */
+  /** Dragging a repeating event moves only the day that was dragged. */
   onDrag: (event: CalendarEvent, day: string, grabbedAt: number) => void;
   onDrop: (day: string, start?: (grabbedAt: number) => number) => void;
 };
@@ -15,7 +15,7 @@ export type Actions = {
 /** A one-line event. */
 export function EventChip({ event, day, actions }: { event: CalendarEvent; day: string; actions: Actions }) {
   return (
-    <button className={`event-chip kind-${event.kind} ${event.start ? "timed" : ""}`} draggable={event.repeat === "none"} title={event.title}
+    <button className={`event-chip kind-${event.kind} ${event.start ? "timed" : ""}`} draggable title={event.title}
       onDragStart={(e) => { e.dataTransfer.setData("text/plain", event.title); actions.onDrag(event, day, 0); }}
       onClick={(e) => { e.stopPropagation(); actions.onOpen(event, day); }}>
       {event.start && <><i /><small>{timeText(event.start)}</small></>}<span>{event.title}</span>

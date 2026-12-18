@@ -18,6 +18,8 @@
 .whole .content { grid-template-columns: minmax(0, 1400px); padding: 16px 24px; }
 .tabs { display: none; }
 .toast-area { position: fixed; z-index: 30; left: 50%; bottom: 32px; width: max-content; max-width: calc(100vw - 32px); transform: translateX(-50%); }
+.toast button { min-height: 44px; margin: -10px -12px -10px 8px; padding: 0 12px; border-radius: 14px; color: #ffd257; font-weight: 700; }
+.toast button:hover { background: rgba(255, 255, 255, .12); }
 .toast { padding: 16px 24px; border-radius: 20px; background: #2e2410; color: #fff6e0; box-shadow: 0 16px 40px -16px rgba(0, 0, 0, .5); animation: rise .35s var(--ease); }
 
 @media (max-width: 1180px) {

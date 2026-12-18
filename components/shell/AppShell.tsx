@@ -16,6 +16,9 @@ import { Results } from "../study/Results";
 import { Notifications, unreadNotices } from "./Notifications";
 import "./styles/shell.css";
 
+/** What a message at the bottom can offer, such as bringing back a deleted event. */
+export type Say = (text: string, undo?: () => void) => void;
+
 const onHash = (run: () => void) => { addEventListener("hashchange", run); return () => removeEventListener("hashchange", run); };
 
 export function AppShell({ hasPasscode, hasServerKey }: { hasPasscode: boolean; hasServerKey: boolean }) {
@@ -30,7 +33,8 @@ export function AppShell({ hasPasscode, hasServerKey }: { hasPasscode: boolean; 
   const openNotices = (e: MouseEvent<HTMLElement>) => { opener.current = e.currentTarget; setNoticesOpen(!noticesOpen); };
   /* Escape puts the focus back. A click leaves it, so Enter still works in a quiz. */
   const closeNotices = useCallback((refocus = false) => { setNoticesOpen(false); if (refocus) opener.current?.focus(); }, []);
-  const [message, setMessage] = useState("");
+  const [message, showMessage] = useState<{ text: string; undo?: () => void }>();
+  const setMessage = useCallback<Say>((text, undo) => showMessage({ text, undo }), []);
   const { dark, font } = state?.settings ?? {};
 
   useEffect(() => {
@@ -42,7 +46,7 @@ export function AppShell({ hasPasscode, hasServerKey }: { hasPasscode: boolean; 
   useEffect(() => { scrollTo(0, 0); }, [hash]);
   useEffect(() => {
     if (!message) return;
-    const timer = setTimeout(() => setMessage(""), 5000);
+    const timer = setTimeout(() => showMessage(undefined), message.undo ? 10_000 : 5000);
     return () => clearTimeout(timer);
   }, [message]);
 
@@ -107,7 +111,7 @@ export function AppShell({ hasPasscode, hasServerKey }: { hasPasscode: boolean; 
       {streakOpen && <StreakDialog state={state} study={study} onClose={() => setStreakOpen(false)} />}
       {noticesOpen && <Notifications state={state} onClose={closeNotices} />}
       {signingOut && <SignOutDialog onClose={() => setSigningOut(false)} onMessage={setMessage} />}
-      <div className="toast-area" role="status">{message && <p className="toast">{message}</p>}</div>
+      <div className="toast-area" role="status">{message && <p className="toast">{message.text}{message.undo && <button onClick={() => { showMessage(undefined); message.undo?.(); }}>Undo</button>}</p>}</div>
     </div>
   );
 }
