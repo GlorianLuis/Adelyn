@@ -1,0 +1,7 @@
+.exam-part { margin-top: 16px; padding: 24px 24px 8px; border-radius: 28px; }
+.exam-decks { margin-top: 12px; }
+.exam-decks li { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); }
+.exam-decks span { min-width: 0; overflow-wrap: anywhere; }
+.exam-decks strong { color: var(--brand-text); }
+.exam-missed { margin-top: 12px; }
+.exam-missed li { border-top: 1px solid var(--line); }
