@@ -8,6 +8,7 @@ import { Calendar } from "../calendar/Calendar";
 import { AddLesson } from "../decks/AddLesson";
 import { DeckDetail } from "../decks/DeckDetail";
 import { DeckList } from "../decks/DeckList";
+import { ExamLink, ExamScreen } from "../exam/ExamScreen";
 import { MilestoneDialog } from "../progress/MilestoneDialog";
 import { ProgressScreen } from "../progress/ProgressScreen";
 import { SettingsScreen } from "../settings/SettingsScreen";
@@ -68,11 +69,11 @@ export function AppShell({ hasPasscode, hasServerKey }: { hasPasscode: boolean; 
   const deck = state.decks.find((d) => d.id === id);
   const next = studyNext(state);
   const study = next ? studyLink(state, next) : "#/add";
-  const onDecks = !["settings", "add", "calendar", "mistakes", "practice", "progress"].includes(screen);
+  const onDecks = !["settings", "add", "calendar", "mistakes", "practice", "progress", "exam"].includes(screen);
   const streak = streakLength(state);
   const due = state.decks.reduce((n, d) => n + toStudy(state, d), 0);
   const wrong = state.decks.reduce((n, d) => n + mistakes(d).length, 0);
-  const subject = screen === "subject" ? readName(id) : "", inQuiz = ["study", "practice", "subject"].includes(screen);
+  const subject = screen === "subject" ? readName(id) : "", inQuiz = ["study", "practice", "subject", "exam"].includes(screen);
   const unread = state.settings.quiet ? 0 : unreadNotices(state).length;
   const bell = state.settings.quiet ? "quiet" : "bell";
   const flame = <span className={state.streakDays.includes(state.today) ? "lit" : ""}><Icon name="flame" size={28} /></span>;
@@ -89,6 +90,7 @@ export function AppShell({ hasPasscode, hasServerKey }: { hasPasscode: boolean; 
           <a className="nav" href="#/" aria-current={here(onDecks)}><Icon name="decks" size={28} /><span>My Decks</span></a>
           <a className="nav" href={study}><Icon name="study" size={28} /><span>Study</span>{due > 0 && <b aria-label={`${due} to study`}>{due}</b>}</a>
           <a className="nav" href="#/mistakes" aria-current={here(screen === "mistakes" || screen === "practice")}><Icon name="mistakes" size={28} /><span>Mistakes</span>{wrong > 0 && <b aria-label={`${wrong} to fix`}>{wrong}</b>}</a>
+          <ExamLink side here={screen === "exam"} />
           <a className="nav" href="#/add" aria-current={here(screen === "add")}><Icon name="add" size={28} /><span>Add Lesson</span></a>
           <a className="nav" href="#/calendar" aria-current={here(screen === "calendar")}><Icon name="calendar" size={28} /><span>Calendar</span></a>
           <TimerButton onClick={() => setTimerOpen(true)} />
@@ -100,7 +102,7 @@ export function AppShell({ hasPasscode, hasServerKey }: { hasPasscode: boolean; 
         </nav>
       </aside>
 
-      <div className={`stage ${["study", "results", "settings", "add", "mistakes", "practice", "progress", "subject"].includes(screen) ? "focused" : screen === "calendar" ? "whole" : ""}`}>
+      <div className={`stage ${["study", "results", "settings", "add", "mistakes", "practice", "progress", "subject", "exam"].includes(screen) ? "focused" : screen === "calendar" ? "whole" : ""}`}>
         <header className="top">
           {logo}
           <TimerButton chip onClick={() => setTimerOpen(true)} />
@@ -113,6 +115,7 @@ export function AppShell({ hasPasscode, hasServerKey }: { hasPasscode: boolean; 
               : screen === "calendar" ? <Calendar state={state} open={id} onMessage={setMessage} />
               : screen === "study" && deck ? <Quiz deck={deck} mode={mode === "all" || mode === "plan" ? mode : "due"} plan={planOf(state, deck.id)} />
               : subject && decksIn(state.decks, subject).length ? <SubjectQuiz state={state} subject={subject} all={mode === "all"} />
+              : screen === "exam" ? <ExamScreen state={state} />
               : screen === "practice" ? <Practice decks={state.decks} deckId={id} />
               : screen === "mistakes" ? <Mistakes decks={state.decks} />
               : screen === "progress" ? <ProgressScreen state={state} />

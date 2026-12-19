@@ -8,8 +8,8 @@
 /* The sidebar has these on a computer. */
 .deck-links { display: none; }
 @media (max-width: 760px) {
-  .deck-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
-  .deck-links a { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 24px; background: var(--tint); font-weight: 600; }
-  .deck-links b { color: var(--brand-text); }
+  .deck-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; }
+  .deck-links a { position: relative; display: grid; align-content: center; justify-items: center; gap: 4px; min-height: 72px; border-radius: 22px; background: var(--tint); font-size: .9375rem; font-weight: 600; }
+  .deck-links b { position: absolute; top: 8px; right: 12px; color: var(--brand-text); }
 }
 .round-choice { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 24px; margin: -8px 0 24px; }

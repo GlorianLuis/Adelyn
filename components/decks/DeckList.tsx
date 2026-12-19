@@ -1,6 +1,7 @@
 import { mistakes } from "@/lib/decks/review";
 import type { State } from "@/lib/decks/store";
 import { Buddy, Icon } from "../shared/icons";
+import { ExamLink } from "../exam/ExamScreen";
 import { SubjectGroups } from "../subjects/SubjectGroups";
 import { DeckSearch } from "./DeckSearch";
 import { ExamPlans } from "./ExamPlans";
@@ -22,8 +23,9 @@ export function DeckList({ state, checking }: { state: State; checking: boolean 
     <div className="decks-head"><h1>My Decks</h1><a className="secondary" href="#/add">Add Lesson</a></div>
     <DeckSearch decks={decks}>
     <div className="deck-links">
-      <a href="#/mistakes"><Icon name="mistakes" size={26} />Mistakes{wrong > 0 && <b>{wrong}</b>}</a>
-      <a href="#/progress"><Icon name="progress" size={26} />Progress</a>
+      <a href="#/mistakes"><Icon name="mistakes" size={26} /><span>Mistakes</span>{wrong > 0 && <b>{wrong}</b>}</a>
+      <a href="#/progress"><Icon name="progress" size={26} /><span>Progress</span></a>
+      <ExamLink />
     </div>
     <ExamPlans state={state} />
     <SubjectGroups state={state} />
