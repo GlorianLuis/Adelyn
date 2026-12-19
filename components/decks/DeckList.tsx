@@ -1,7 +1,7 @@
-import { planOf, toStudy } from "@/lib/decks/plan";
-import { mistakes, resumable } from "@/lib/decks/review";
-import { bestScore, count, niceDay, type State } from "@/lib/decks/store";
+import { mistakes } from "@/lib/decks/review";
+import type { State } from "@/lib/decks/store";
 import { Buddy, Icon } from "../shared/icons";
+import { SubjectGroups } from "../subjects/SubjectGroups";
 import { DeckSearch } from "./DeckSearch";
 import { ExamPlans } from "./ExamPlans";
 import "./styles/decks.css";
@@ -26,20 +26,7 @@ export function DeckList({ state, checking }: { state: State; checking: boolean 
       <a href="#/progress"><Icon name="progress" size={26} />Progress</a>
     </div>
     <ExamPlans state={state} />
-    <ul className="decks">{decks.map((d) => {
-      const last = d.sessions[0], resume = resumable(d), due = toStudy(state, d), planned = !!planOf(state, d.id);
-      return (
-        <li key={d.id}><a className="deck glass" href={`#/deck/${d.id}`}>
-          <i style={{ background: d.color }} />
-          <div>
-            <h2>{d.name}</h2>
-            <p className="muted">{count(d.questions.length, "question")}</p>
-            <p className="muted small">{resume ? `${resume.right.length} of ${resume.ids.length} answered` : last ? `Last studied: ${niceDay(last.when)}` : "Not studied yet"}</p>
-          </div>
-          <strong>{resume ? "Resume" : planned ? (due ? `${due} Today` : "Done Today") : !last ? "New" : due ? `${due} to Study` : `Best ${Math.round(bestScore(d) * 100)}%`}</strong>
-        </a></li>
-      );
-    })}</ul>
+    <SubjectGroups state={state} />
     </DeckSearch>
   </>;
 }

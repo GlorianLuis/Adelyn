@@ -49,5 +49,5 @@ export type Shared = {
   removedEvents: string[];
 };
 /** These stay on the device: a phone and a computer can differ. */
-export type Settings = { sounds: boolean; haptics: boolean; dark: boolean; quiet: boolean; reminders: boolean; font: FontSize; calendar: CalendarView; /** Questions in a round. 0 means all of them. */ round: number };
+export type Settings = { sounds: boolean; haptics: boolean; dark: boolean; quiet: boolean; reminders: boolean; font: FontSize; calendar: CalendarView; /** Questions in a round. 0 means all of them. */ round: number; /** Subjects that are folded away in My Decks. */ folded: string[] };
 export type State = Shared & { settings: Settings };

@@ -12,5 +12,5 @@ export function searchCards(decks: Deck[], query: string) {
     const rank = has(answers) ? 0 : has(card.question) ? 1 : has(`${answers} ${card.question} ${card.quote}`) ? 2 : -1;
     if (rank >= 0) cards.push({ deck, card, rank });
   }
-  return { decks: decks.filter((d) => has(d.name)), cards: cards.sort((a, b) => a.rank - b.rank) };
+  return { decks: decks.filter((d) => has(`${d.name} ${d.subject ?? ""}`)), cards: cards.sort((a, b) => a.rank - b.rank) };
 }
