@@ -25,6 +25,8 @@ export type Deck = {
   progress?: Progress; progressAt: number;
   /** Set when the lesson text was kept. The text itself is in lib/lesson/saved. */
   lesson?: boolean;
+  /** Such as "Anatomy". Empty when it was taken off. */
+  subject?: string; subjectAt?: number;
 };
 export type FontSize = "default" | "large" | "larger";
 

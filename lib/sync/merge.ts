@@ -24,6 +24,8 @@ function mergeDeck(a: Deck, b: Deck): Deck {
   const newer = b.progressAt > a.progressAt || (b.progressAt === a.progressAt && (b.progress?.right.length ?? 0) > (a.progress?.right.length ?? 0)) ? b : a;
   const named = b.nameAt > a.nameAt ? b : a;
   const removed = union(a.removed, b.removed);
+  const order = (d: Deck) => `${String(d.subjectAt ?? 0).padStart(16, "0")} ${d.subject ?? ""}`;
+  const { subject, subjectAt } = order(b) > order(a) ? b : a;
   return {
     ...a, name: named.name, nameAt: named.nameAt, removed,
     questions: joinById<Card>(a.questions, b.questions, (x, y) => (y.changedAt > x.changedAt ? y : x)).filter((q) => !removed.includes(q.id)),
@@ -32,6 +34,7 @@ function mergeDeck(a: Deck, b: Deck): Deck {
     sessions: joinById<Session>(a.sessions, b.sessions, (x, y) => (y.right > x.right ? y : x))
       .sort((x, y) => y.when.localeCompare(x.when) || y.id.localeCompare(x.id)),
     progress: newer.progress, progressAt: newer.progressAt,
+    ...(subjectAt ? { subject, subjectAt } : {}),
     ...(a.lesson || b.lesson ? { lesson: true } : {}),
   };
 }
@@ -80,6 +83,7 @@ export function isShared(v: unknown): v is Shared {
   const isCard = (q: Card) => !!q && [q.id, q.question, q.answer, q.quote].every(text) && texts(q.accepted) && texts(q.wrong)
     && (q.kind === "typed" || q.kind === "choice") && Number.isFinite(q.changedAt);
   const isDeck = (d: Deck) => !!d && [d.id, d.name, d.color].every(text) && [d.nameAt, d.createdAt, d.progressAt].every(Number.isFinite)
+    && (d.subject === undefined || text(d.subject)) && (d.subjectAt === undefined || Number.isFinite(d.subjectAt))
     && Array.isArray(d.questions) && d.questions.every(isCard) && texts(d.removed)
     && !!d.review && Object.values(d.review).every((r) => Number.isFinite(r?.box) && text(r.due) && Number.isFinite(r.at))
     && Array.isArray(d.sessions) && d.sessions.every((x) => text(x?.id) && text(x.when) && Number.isFinite(x.right) && Number.isFinite(x.of))

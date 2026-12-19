@@ -3,6 +3,7 @@ import { eventsOn, timeText } from "../calendar/calendar";
 import { dropLesson, keepLesson } from "../lesson/saved";
 import type { Question } from "../quiz/types";
 import { streakOf } from "../streak/streak";
+import { subjectsOf, tidyName } from "../subjects/subjects";
 import { merge, total } from "../sync/merge";
 import { addToLog, type Log } from "./log";
 import { planOf, studyLink, toStudy, untilText } from "./plan";
@@ -112,6 +113,11 @@ export function deleteDeck(id: string) {
 const changeDeck = (id: string, change: (d: Deck) => Partial<Deck>) =>
   update((s) => ({ decks: s.decks.map((d) => (d.id === id ? { ...d, ...change(d) } : d)) }));
 export const renameDeck = (id: string, name: string) => changeDeck(id, () => ({ name, nameAt: Date.now() }));
+/** Puts decks in a subject, or takes them out of one with an empty name. */
+export const setSubject = (ids: string[], name: string) => update((s) => {
+  const subject = tidyName(name, subjectsOf(s.decks.filter((d) => !ids.includes(d.id)))), subjectAt = Date.now();
+  return { decks: s.decks.map((d) => (ids.includes(d.id) ? { ...d, subject, subjectAt } : d)) };
+});
 export const saveCard = (id: string, card: Card) =>
   changeDeck(id, (d) => ({ questions: d.questions.map((q) => (q.id === card.id ? { ...card, changedAt: Date.now() } : q)) }));
 export const deleteCard = (id: string, cardId: string) =>
