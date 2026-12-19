@@ -27,7 +27,7 @@ export function Quiz({ deck, mode, plan }: { deck: Deck; mode: Mode; plan?: Plan
   if (!run.ids.length) return <CaughtUp deck={deck} plan={mode === "plan" ? plan : undefined} />;
   const step = run.right.length;
   return <Ask key={step} deck={deck} card={cards.get(run.ids[step])!} step={step} total={run.ids.length} exit="#/"
-    onSave={(ok, before, again) => recordAnswer(deck.id, { ...run, right: [...run.right, ok] }, before, again)}
+    onSave={(ok, before, again, shaky) => recordAnswer(deck.id, { ...run, right: [...run.right, ok] }, before, again, shaky)}
     onNext={(ok) => {
       const right = [...run.right, ok];
       if (right.length < run.ids.length) { setRun({ ...run, right }); scrollTo(0, 0); } else location.hash = `#/results/${deck.id}`;

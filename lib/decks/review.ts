@@ -9,9 +9,13 @@ export function addDays(day: string, days: number) {
   return d.toLocaleDateString("en-CA");
 }
 
-export function nextReview(before: Review | undefined, right: boolean, today: string, at: number): Review {
+/** "shaky" is a right answer that was a guess or used a hint. It comes back tomorrow, as if hardly learned (ark, 2026-12-19). */
+export function nextReview(before: Review | undefined, right: boolean, today: string, at: number, shaky = false): Review {
   const since = before ? before.since : today, first = since ? { since } : {};
   if (!right) return { box: 0, due: today, at, ...first, left: TO_FIX };
+  if (shaky) {
+    return { box: Math.min(before?.box ?? 0, 1), due: addDays(today, 1), at, ...first, left: timesLeft(before) };
+  }
   const left = Math.max(0, timesLeft(before) - 1), still = left ? { left } : {};
   // Extra practice before a question is due doesn't push it further away.
   if (before && before.due > today) return { box: before.box, due: before.due, at, ...first, ...still };
@@ -31,7 +35,7 @@ export const mistakes = (deck: Deck): Card[] => deck.questions.filter((c) => tim
 
 /** What to study now: missed questions first, then the ones due, then new ones in lesson order. */
 export function dueCards(deck: Deck, today: string): Card[] {
-  const rank = (c: Card) => { const r = deck.review[c.id]; return !r ? 2 : r.box === 0 ? 0 : 1; };
+  const rank = (c: Card) => { const r = deck.review[c.id]; return !r ? 2 : timesLeft(r) ? 0 : 1; };
   return deck.questions.filter((c) => !deck.review[c.id] || deck.review[c.id].due <= today)
     .map((c, i) => ({ c, i })).sort((a, b) => rank(a.c) - rank(b.c) || (deck.review[a.c.id]?.due ?? "").localeCompare(deck.review[b.c.id]?.due ?? "") || a.i - b.i)
     .map(({ c }) => c);

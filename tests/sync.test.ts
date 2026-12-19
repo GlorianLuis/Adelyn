@@ -6,7 +6,7 @@ import { isShared, merge } from "../lib/sync/merge.ts";
 const deck = (id: string, more: Partial<Deck> = {}): Deck => ({ id, name: id, color: "#fff", nameAt: 0, removed: [], review: {}, createdAt: 1, progressAt: 0, sessions: [],
   questions: [{ id: "q1", changedAt: 0, kind: "typed", question: "q", answer: "a", accepted: [], wrong: [], quote: "q a" }], ...more });
 const side = (more: Partial<Shared> = {}): Shared => ({ decks: [], deleted: [], profile: { name: "Adelyn", goal: 10, changedAt: 0 },
-  streakDays: [], today: "2026-12-16", answered: {}, readNotices: [], log: {}, events: [], removedEvents: [], ...more });
+  streakDays: [], today: "2026-12-16", answered: {}, readNotices: [], log: {}, milestones: {}, events: [], removedEvents: [], ...more });
 const s = (id: string, when = "2026-12-16") => ({ id, when, right: 1, of: 1 });
 
 const phone = side({ decks: [deck("bio", { sessions: [s("1")], progress: { ids: ["q1", "q2"], right: [true] }, progressAt: 5 }), deck("new", { createdAt: 9 })], answered: { phone: 6 }, streakDays: ["2026-12-15"] });

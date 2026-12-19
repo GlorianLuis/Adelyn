@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { eventsOn, timeText } from "../calendar/calendar";
 import { dropLesson, keepLesson } from "../lesson/saved";
 import type { Question } from "../quiz/types";
+import { streakOf } from "../streak/streak";
 import { merge, total } from "../sync/merge";
 import { addToLog, type Log } from "./log";
 import { planOf, studyLink, toStudy, untilText } from "./plan";
@@ -22,7 +23,7 @@ export function dayKey(ago = 0) {
 }
 
 const empty = (): State => ({
-  decks: [], deleted: [], profile: { name: "Adelyn", goal: 10, changedAt: 0 }, streakDays: [], today: dayKey(), answered: {}, readNotices: [], log: {}, events: [], removedEvents: [],
+  decks: [], deleted: [], profile: { name: "Adelyn", goal: 10, changedAt: 0 }, streakDays: [], today: dayKey(), answered: {}, readNotices: [], log: {}, milestones: {}, events: [], removedEvents: [],
   settings: { sounds: true, haptics: true, dark: false, quiet: false, reminders: true, font: "default", calendar: "month", round: 0 },
 });
 
@@ -131,9 +132,9 @@ function countAnswer(s: State, ok: boolean, again: boolean) {
 export const addFocus = (seconds: number) => update((s) => ({ log: addToLog(s.log, s.today, deviceId(), { focus: Math.round(seconds) }) }));
 
 /** Saves an answer from the mistakes list, which isn't a session of any one deck. */
-export const recordPractice = (id: string, cardId: string, ok: boolean, before: Review | undefined, again = false) => update((s) => ({
+export const recordPractice = (id: string, cardId: string, ok: boolean, before: Review | undefined, again = false, shaky = false) => update((s) => ({
   ...countAnswer(s, ok, again),
-  decks: s.decks.map((d) => (d.id === id ? { ...d, review: { ...d.review, [cardId]: nextReview(before, ok, s.today, Date.now()) } } : d)),
+  decks: s.decks.map((d) => (d.id === id ? { ...d, review: { ...d.review, [cardId]: nextReview(before, ok, s.today, Date.now(), shaky) } } : d)),
 }));
 
 /**
@@ -141,7 +142,7 @@ export const recordPractice = (id: string, cardId: string, ok: boolean, before: 
  * the question's review from before this answer, so marking a typed answer right
  * afterward ("again") replaces the first result and is not counted twice.
  */
-export function recordAnswer(id: string, run: Run, before: Review | undefined, again = false) {
+export function recordAnswer(id: string, run: Run, before: Review | undefined, again = false, shaky = false) {
   const { ids, right, sessionId } = run;
   const cardId = ids[right.length - 1], ok = right[right.length - 1], at = Date.now();
   return update((s) => {
@@ -149,7 +150,7 @@ export function recordAnswer(id: string, run: Run, before: Review | undefined, a
       ...countAnswer(s, ok, again),
       decks: s.decks.map((d) => {
         if (d.id !== id) return d;
-        const review = { ...d.review, [cardId]: nextReview(before, ok, s.today, at) };
+        const review = { ...d.review, [cardId]: nextReview(before, ok, s.today, at, shaky) };
         if (right.length < ids.length) return { ...d, review, progress: { ids, right }, progressAt: at };
         const session = { id: sessionId, when: s.today, right: right.filter(Boolean).length, of: right.length };
         return { ...d, review, progress: undefined, progressAt: at, sessions: [session, ...d.sessions.filter((x) => x.id !== sessionId)] };
@@ -164,11 +165,8 @@ export const studyNext = (s: State) => s.decks.find(resumable) ?? s.decks.find((
 
 export const bestScore = (d: Deck) => Math.max(0, ...d.sessions.map((x) => x.right / x.of));
 
-export function streakLength(s: State) {
-  let n = 0;
-  for (let ago = s.streakDays.includes(dayKey()) ? 0 : 1; s.streakDays.includes(dayKey(ago)); ago++) n++;
-  return n;
-}
+export const streakLength = (s: State) => streakOf(s.streakDays, s.today).n;
+export const addMilestones = (ids: string[]) => update((s) => ({ milestones: { ...Object.fromEntries(ids.map((id) => [id, s.today])), ...s.milestones } }));
 
 export const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 export function niceDay(day: string) {
@@ -189,6 +187,7 @@ export function notices(s: State): Notice[] {
   const next = studyNext(s);
   if (s.streakDays.includes(s.today)) out.push({ id: "reached", title: "Daily goal reached", text: `Your streak is now ${count(n, "day")}.`, href: "#/" });
   else out.push({ id: "goal", title: n ? `Keep your ${n}-day streak` : "Start a streak", text: `Answer ${count(Math.max(1, s.profile.goal - answeredToday(s)), "more question")} today.`, href: studyLink(s, next) });
+  if (streakOf(s.streakDays, s.today).frozen.includes(dayKey(1))) out.push({ id: "freeze", title: "A freeze saved your streak", text: "You missed yesterday, and it still counts.", href: "#/" });
   for (const d of s.decks) {
     const plan = planOf(s, d.id);
     if (plan) {

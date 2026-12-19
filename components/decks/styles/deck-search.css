@@ -1,0 +1,15 @@
+.deck-search { position: relative; margin: -4px 0 20px; }
+.deck-search > svg { position: absolute; top: 14px; left: 18px; color: var(--muted); pointer-events: none; }
+.deck-search input[type="text"] { padding: 0 52px 0 48px; border-radius: 24px; }
+.deck-search button { position: absolute; top: 2px; right: 4px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--muted); }
+.deck-search button:hover { background: var(--tint); color: var(--ink); }
+.deck-search-none { padding: 16px 0; }
+.deck-search-decks { margin-bottom: 16px; border-block: 1px solid var(--line); }
+.deck-search-decks li + li { border-top: 1px solid var(--line); }
+.deck-search-decks a { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 0; }
+.deck-search-decks strong { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.deck-search-decks svg { color: var(--muted); }
+.deck-search-cards { padding: 24px 24px 8px; border-radius: 28px; }
+.deck-search-cards ul { margin-top: 12px; }
+.deck-search-cards li { border-top: 1px solid var(--line); }
+.deck-search-cards > p { padding: 8px 0 12px; }

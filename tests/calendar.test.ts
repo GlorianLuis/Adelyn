@@ -10,7 +10,7 @@ const event = (more: Partial<CalendarEvent> = {}): CalendarEvent => ({ id: "e", 
   start: "", end: "", repeat: "none", until: "", skipped: [], deckId: "", changedAt: 1, ...more });
 const at = (id: string, start: string, end: string) => event({ id, start, end });
 const side = (more: Partial<Shared> = {}): Shared => ({ decks: [], deleted: [], profile: { name: "Adelyn", goal: 10, changedAt: 0 },
-  streakDays: [], today: "2026-12-18", answered: {}, readNotices: [], log: {}, events: [], removedEvents: [], ...more });
+  streakDays: [], today: "2026-12-18", answered: {}, readNotices: [], log: {}, milestones: {}, events: [], removedEvents: [], ...more });
 const hits = (e: CalendarEvent, list: string[]) => list.filter((d) => occursOn(e, d));
 
 test("an event can last several days", () =>

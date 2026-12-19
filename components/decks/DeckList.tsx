@@ -2,6 +2,7 @@ import { planOf, toStudy } from "@/lib/decks/plan";
 import { mistakes, resumable } from "@/lib/decks/review";
 import { bestScore, count, niceDay, type State } from "@/lib/decks/store";
 import { Buddy, Icon } from "../shared/icons";
+import { DeckSearch } from "./DeckSearch";
 import { ExamPlans } from "./ExamPlans";
 import "./styles/decks.css";
 
@@ -19,6 +20,7 @@ export function DeckList({ state, checking }: { state: State; checking: boolean 
   const wrong = decks.reduce((n, d) => n + mistakes(d).length, 0);
   return <>
     <div className="decks-head"><h1>My Decks</h1><a className="secondary" href="#/add">Add Lesson</a></div>
+    <DeckSearch decks={decks}>
     <div className="deck-links">
       <a href="#/mistakes"><Icon name="mistakes" size={26} />Mistakes{wrong > 0 && <b>{wrong}</b>}</a>
       <a href="#/progress"><Icon name="progress" size={26} />Progress</a>
@@ -38,5 +40,6 @@ export function DeckList({ state, checking }: { state: State; checking: boolean 
         </a></li>
       );
     })}</ul>
+    </DeckSearch>
   </>;
 }

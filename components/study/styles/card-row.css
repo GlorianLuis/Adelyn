@@ -1,0 +1,11 @@
+.card-row { padding-bottom: 1px; }
+.card-row summary { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 14px 0; list-style: none; cursor: pointer; }
+.card-row summary::-webkit-details-marker { display: none; }
+.card-row summary > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.card-row summary strong { display: block; font-weight: 600; }
+.card-row summary:hover strong { color: var(--brand-text); }
+.card-row summary svg { color: var(--muted); transition: transform .3s var(--ease); }
+.card-row[open] summary svg { transform: rotate(180deg); }
+.card-row > p { color: var(--good); overflow-wrap: anywhere; }
+.card-row blockquote { margin-bottom: 20px; }
+.card-row-actions { display: flex; gap: 24px; margin: -12px 0 8px; }

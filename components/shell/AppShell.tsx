@@ -8,6 +8,7 @@ import { Calendar } from "../calendar/Calendar";
 import { AddLesson } from "../decks/AddLesson";
 import { DeckDetail } from "../decks/DeckDetail";
 import { DeckList } from "../decks/DeckList";
+import { MilestoneDialog } from "../progress/MilestoneDialog";
 import { ProgressScreen } from "../progress/ProgressScreen";
 import { SettingsScreen } from "../settings/SettingsScreen";
 import { SignOutDialog } from "../settings/SignOutDialog";
@@ -128,6 +129,7 @@ export function AppShell({ hasPasscode, hasServerKey }: { hasPasscode: boolean; 
       {streakOpen && <StreakDialog state={state} study={study} onClose={() => setStreakOpen(false)} />}
       {/* In a quiz the focus doesn't stay on the timer's button, so Enter and the number keys still answer. */}
       {timerOpen && <TimerDialog state={state} onClose={() => { setTimerOpen(false); if (inQuiz && document.activeElement instanceof HTMLElement) document.activeElement.blur(); }} />}
+      {["", "results", "deck", "progress", "mistakes"].includes(screen) && !streakOpen && !timerOpen && !signingOut && !noticesOpen && <MilestoneDialog state={state} />}
       <TimerAlert hidden={timerOpen} />
       {noticesOpen && <Notifications state={state} onClose={closeNotices} />}
       {signingOut && <SignOutDialog onClose={() => setSigningOut(false)} onMessage={setMessage} />}

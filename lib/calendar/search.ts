@@ -2,7 +2,7 @@ import { addDays } from "../decks/review.ts";
 import { KINDS, occursOn } from "./calendar.ts";
 import type { CalendarEvent } from "./types.ts";
 
-const simple = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").replace(/[’‘]/g, "'").toLowerCase();
+export const simple = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").replace(/[’‘]/g, "'").toLowerCase();
 // Long enough to reach the next turn of a yearly event, even from a leap day.
 const FAR = 400;
 

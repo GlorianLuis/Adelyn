@@ -6,6 +6,8 @@
 .streak li.now { color: var(--ink); font-weight: 800; }
 .streak li i { display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--field); border-radius: 50%; }
 .streak li i.on { border-color: var(--brand-deep); background: var(--brand); color: var(--on-brand); }
+.streak li i.saved { border: 0; background: var(--soft); color: var(--brand-text); }
+.streak-freezes { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
 .goal { height: 10px; margin-bottom: 8px; overflow: hidden; border-radius: 5px; background: var(--soft); }
 .goal i { display: block; height: 100%; border-radius: 5px; background: var(--brand-deep); transform-origin: left; transition: transform .8s var(--ease); }
 @media (max-width: 1180px) { .streak { position: static; padding: 16px 20px; } }

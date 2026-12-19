@@ -1,0 +1,14 @@
+.milestone { display: grid; justify-items: center; padding-bottom: 8px; text-align: center; }
+.milestone .buddy { animation: milestone-pop .7s var(--ease) both; }
+.milestone h2 { margin-top: 4px; font-size: 2rem; line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.milestone ul { margin-top: 12px; color: var(--muted); }
+.milestone .primary { margin-top: 24px; }
+@keyframes milestone-pop { from { opacity: 0; transform: translateY(32px) scale(.8); } 60% { transform: translateY(-10px) scale(1.04); } }
+.milestones { margin-top: 12px; }
+.milestones li { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 0; border-top: 1px solid var(--line); }
+.milestones strong { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.milestones svg { color: var(--good); }
+.milestones .coming { display: block; padding: 14px 0 18px; }
+.coming > span { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.coming > i { display: block; height: 8px; margin-top: 8px; overflow: hidden; border-radius: 4px; background: var(--soft); }
+.coming b { display: block; height: 100%; border-radius: 4px; background: var(--brand-deep); transform-origin: left; }

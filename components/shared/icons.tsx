@@ -25,7 +25,7 @@ const stickers = {
   out: { body: "M7 3.5h4.5A2.5 2.5 0 0 1 14 6v12a2.5 2.5 0 0 1-2.5 2.5H7A2.5 2.5 0 0 1 4.5 18V6A2.5 2.5 0 0 1 7 3.5z", lines: "M11 12h10M17.8 8.6L21.2 12l-3.4 3.4" },
 } satisfies Record<string, Art>;
 /* Small marks inside controls stay plain lines. */
-const marks = { down: "M6 9l6 6 6-6", close: "M6 6l12 12M18 6L6 18", check: "M5 12.5l4.5 4.5L19 7.5", next: "M9 5l7 7-7 7", prev: "M15 5l-7 7 7 7", plus: "M12 5v14M5 12h14", search: "M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13zM15.3 15.3L20 20" };
+const marks = { down: "M6 9l6 6 6-6", close: "M6 6l12 12M18 6L6 18", check: "M5 12.5l4.5 4.5L19 7.5", next: "M9 5l7 7-7 7", prev: "M15 5l-7 7 7 7", plus: "M12 5v14M5 12h14", snow: "M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2l-16.4 9.6M9.4 3.9L12.0 6.5L14.6 3.9M17.7 5.7L16.8 9.2L20.3 10.2M20.3 13.8L16.8 14.7L17.7 18.3M14.6 20.1L12.0 17.5L9.4 20.1M6.3 18.3L7.2 14.8L3.7 13.8M3.7 10.2L7.2 9.2L6.3 5.7", search: "M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13zM15.3 15.3L20 20" };
 export type IconName = keyof typeof stickers | keyof typeof marks;
 
 export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {

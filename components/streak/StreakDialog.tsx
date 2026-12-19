@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { answeredToday, count, dayKey, niceDay, streakLength, type State } from "@/lib/decks/store";
+import { EARN_EVERY, MOST_FREEZES, streakOf } from "@/lib/streak/streak";
 import { Dialog } from "../shared/Dialog";
 import { Icon } from "../shared/icons";
 import "./styles/streak-dialog.css";
@@ -27,6 +28,7 @@ export function StreakDialog({ state, study, onClose }: { state: State; study: s
   const [shared, setShared] = useState("");
   const n = streakLength(state), goal = state.profile.goal, today = dayKey();
   const reached = state.streakDays.includes(today);
+  const { frozen, freezes } = streakOf(state.streakDays, state.today);
   const left = Math.max(1, goal - answeredToday(state));
   const share = reached ? 1 : Math.min(1, answeredToday(state) / goal);
 
@@ -59,14 +61,15 @@ export function StreakDialog({ state, study, onClose }: { state: State; study: s
         <div><strong>{reached ? "Today is done" : count(left, n ? "more question" : "question")}</strong>
           <p className="muted small">{reached ? "Come back tomorrow to keep it going." : n ? "to keep your streak today" : "to start your streak"}</p></div>
       </div>
+      <p className="streak-freeze small"><Icon name="snow" size={20} /><span><strong>{freezes ? `${count(freezes, "streak freeze")} ready.` : "No streak freezes right now."}</strong> One covers a day you miss. You get one for every {EARN_EVERY} days in a row, up to {MOST_FREEZES}.</span></p>
       <div className="week-names" aria-hidden="true">{WEEKDAYS.map((d) => <span key={d}>{d}</span>)}</div>
       <div className="calendar" ref={calendar} tabIndex={0} role="group" aria-label="Streak calendar">
         {months().map((m) => (
           <section className="month" key={m.days[0]}><h3>{m.name}</h3>
             <ul>{m.days.map((day, i) => {
-              const on = state.streakDays.includes(day);
-              return <li key={day} style={i ? undefined : { gridColumnStart: m.blanks + 1 }} aria-label={`${niceDay(day)}${on ? ", goal reached" : ""}`}
-                className={`${on ? "on" : ""} ${day === today ? "today" : day > today ? "ahead" : ""}`}><span>{i + 1}</span></li>;
+              const on = state.streakDays.includes(day), saved = frozen.includes(day);
+              return <li key={day} style={i ? undefined : { gridColumnStart: m.blanks + 1 }} aria-label={`${niceDay(day)}${on ? ", goal reached" : saved ? ", saved by a freeze" : ""}`}
+                className={`${on ? "on" : saved ? "saved" : ""} ${day === today ? "today" : day > today ? "ahead" : ""}`}><span>{saved ? <Icon name="snow" size={18} /> : i + 1}</span></li>;
             })}</ul>
           </section>
         ))}

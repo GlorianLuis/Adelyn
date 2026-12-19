@@ -40,6 +40,8 @@ export type Shared = {
   answered: Record<string, number>;
   readNotices: string[];
   log: Log;
+  /** The day each milestone was celebrated, by id. */
+  milestones: Record<string, string>;
   events: CalendarEvent[];
   /** Ids of deleted events, so another device does not bring them back. */
   removedEvents: string[];

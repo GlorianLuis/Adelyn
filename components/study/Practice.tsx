@@ -26,7 +26,7 @@ function Round({ decks, deckId, onAgain }: Props & { onAgain: () => void }) {
   if (now) {
     const deck = decks.find((d) => d.id === now.deck.id) ?? now.deck;
     return <Ask key={step} deck={deck} card={now.card} step={step} total={list.length} exit="#/mistakes"
-      onSave={(ok, before, again) => recordPractice(deck.id, now.card.id, ok, before, again)}
+      onSave={(ok, before, again, shaky) => recordPractice(deck.id, now.card.id, ok, before, again, shaky)}
       onNext={(ok) => { setRight([...right, ok]); scrollTo(0, 0); }} />;
   }
 

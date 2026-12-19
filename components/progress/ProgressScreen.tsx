@@ -6,6 +6,7 @@ import { lastDays, rankDecks, scores, sum } from "@/lib/progress/stats";
 import { Segments } from "../shared/Segments";
 import { Select } from "../shared/Select";
 import { Buddy } from "../shared/icons";
+import { Milestones } from "./Milestones";
 import { DayBars, ScoreLine, shortDay } from "./Charts";
 import "./styles/progress.css";
 
@@ -44,7 +45,7 @@ export function ProgressScreen({ state }: { state: State }) {
 
     <section className="progress-part glass">
       <h2>Your Decks</h2>
-      <p className="muted small">The ones that need the most work come first. A question counts as known once it’s right on two different days.</p>
+      <p className="muted small">The ones that need the most work come first. A question counts as known once it’s right on two different days without a hint or a guess.</p>
       <ul className="legend">{PARTS.map(([key, name]) => <li key={key}><i className={`part-${key}`} />{name}</li>)}</ul>
       <ul className="deck-stats">{rankDecks(decks).map((s) => (
         <li key={s.deck.id}><a href={`#/deck/${s.deck.id}`}>
@@ -54,6 +55,8 @@ export function ProgressScreen({ state }: { state: State }) {
         </a></li>
       ))}</ul>
     </section>
+
+    <Milestones state={state} />
 
     <section className="progress-part glass">
       <h2>Scores Over Time</h2>
