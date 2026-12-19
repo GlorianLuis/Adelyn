@@ -5,7 +5,7 @@ import { groupDecks, pickMixed, subjectsOf, tidyName } from "../lib/subjects/sub
 import { isShared, merge } from "../lib/sync/merge.ts";
 
 const deck = (id: string, subject?: string, subjectAt = subject === undefined ? undefined : 1): Deck => ({ id, name: id, color: "#fff", nameAt: 0, removed: [], review: {}, createdAt: 1, progressAt: 0, sessions: [], questions: [], ...(subjectAt ? { subject, subjectAt } : {}) });
-const side = (decks: Deck[]): Shared => ({ decks, deleted: [], profile: { name: "A", goal: 10, changedAt: 0 }, streakDays: [], today: "2026-12-19", answered: {}, readNotices: [], log: {}, milestones: {}, events: [], removedEvents: [] });
+const side = (decks: Deck[]): Shared => ({ decks, deleted: [], profile: { name: "A", goal: 10, changedAt: 0 }, streakDays: [], today: "2026-12-19", answered: {}, readNotices: [], log: {}, milestones: {}, exams: [], events: [], removedEvents: [] });
 
 test("groups decks by subject in order, with the rest last", () => {
   const decks = [deck("a", "Year 10"), deck("b"), deck("c", "Year 2"), deck("d", "Year 10"), deck("e", "")];

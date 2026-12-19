@@ -5,6 +5,7 @@ import type { Question } from "../quiz/types";
 import { streakOf } from "../streak/streak";
 import { subjectsOf, tidyName } from "../subjects/subjects";
 import { merge, total } from "../sync/merge";
+import { grade, isItemRight, type Exam } from "../exam/exam";
 import { addToLog, type Log } from "./log";
 import { planOf, studyLink, toStudy, untilText } from "./plan";
 import { dueCards, nextReview, resumable } from "./review";
@@ -24,7 +25,7 @@ export function dayKey(ago = 0) {
 }
 
 const empty = (): State => ({
-  decks: [], deleted: [], profile: { name: "Adelyn", goal: 10, changedAt: 0 }, streakDays: [], today: dayKey(), answered: {}, readNotices: [], log: {}, milestones: {}, events: [], removedEvents: [],
+  decks: [], deleted: [], profile: { name: "Adelyn", goal: 10, changedAt: 0 }, streakDays: [], today: dayKey(), answered: {}, readNotices: [], log: {}, milestones: {}, exams: [], events: [], removedEvents: [],
   settings: { sounds: true, haptics: true, dark: false, quiet: false, reminders: true, font: "default", calendar: "month", round: 0, folded: [] },
 });
 
@@ -129,11 +130,12 @@ export type Run = Progress & { sessionId: string };
 export const newSessionId = () => `${Date.now()}-${deviceId().slice(0, 8)}`;
 
 /** Adds an answer to today's numbers. Marking one right afterward ("again") is not another answer. */
-function countAnswer(s: State, ok: boolean, again: boolean) {
+const countAnswer = (s: State, ok: boolean, again: boolean) => countAnswers(s, again ? 0 : 1, ok ? 1 : 0);
+function countAnswers(s: State, n: number, right: number) {
   const me = deviceId();
-  const answered = again ? s.answered : { ...s.answered, [me]: (s.answered[me] ?? 0) + 1 };
+  const answered = { ...s.answered, [me]: (s.answered[me] ?? 0) + n };
   const reached = total(answered) >= s.profile.goal && !s.streakDays.includes(s.today);
-  const log: Log = addToLog(s.log, s.today, me, { n: again ? 0 : 1, right: ok ? 1 : 0 });
+  const log: Log = addToLog(s.log, s.today, me, { n, right });
   return { answered, log, streakDays: reached ? [...s.streakDays, s.today] : s.streakDays };
 }
 export const addFocus = (seconds: number) => update((s) => ({ log: addToLog(s.log, s.today, deviceId(), { focus: Math.round(seconds) }) }));
@@ -168,6 +170,29 @@ export function recordAnswer(id: string, run: Run, before: Review | undefined, a
     };
   });
 }
+
+/**
+ * Saves a finished mock exam: each question's review, each deck's part of the score, and
+ * the result. Questions left empty keep their review, because running out of time isn't a
+ * mistake. "fixed" is one answer marked right afterward, so only that one is counted again.
+ */
+export const recordExam = (exam: Exam, fixed?: string) => update((s) => {
+  const { right, of, decks } = grade(exam), { seconds, before } = exam.done!, at = Date.now();
+  const tried = exam.items.map((item, i) => ({ ...item, ok: isItemRight(exam, i), i })).filter(({ i, card }) => exam.given[i].trim() && (!fixed || card.id === fixed));
+  const old = s.exams.find((e) => e.id === exam.id);
+  const names = old?.decks ?? s.decks.filter((d) => decks.has(d.id)).map((d) => d.name), when = old?.when ?? s.today;
+  return {
+    ...countAnswers(s, fixed ? 0 : tried.length, tried.filter((t) => t.ok).length),
+    exams: [...s.exams.filter((e) => e.id !== exam.id), { id: exam.id, when, right, of, seconds, decks: names }],
+    decks: s.decks.map((d) => {
+      const part = decks.get(d.id);
+      if (!part) return d;
+      const review = { ...d.review };
+      for (const { deckId, card, ok } of tried) if (deckId === d.id) review[card.id] = nextReview(before[card.id], ok, s.today, at);
+      return { ...d, review, sessions: [{ id: exam.id, when, ...part }, ...d.sessions.filter((x) => x.id !== exam.id)] };
+    }),
+  };
+});
 
 export const dueCount = (d: Deck) => dueCards(d, dayKey()).length;
 /** The deck the Study button opens: an unfinished one, then one with questions due. */

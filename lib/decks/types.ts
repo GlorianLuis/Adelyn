@@ -1,4 +1,5 @@
 import type { CalendarEvent, CalendarView } from "../calendar/types.ts";
+import type { ExamResult } from "../exam/exam.ts";
 import type { Log } from "./log.ts";
 import type { Question } from "../quiz/types.ts";
 
@@ -44,6 +45,8 @@ export type Shared = {
   log: Log;
   /** The day each milestone was celebrated, by id. */
   milestones: Record<string, string>;
+  /** Finished mock exams. */
+  exams: ExamResult[];
   events: CalendarEvent[];
   /** Ids of deleted events, so another device does not bring them back. */
   removedEvents: string[];

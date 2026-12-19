@@ -1,6 +1,7 @@
 import { isEvent } from "../calendar/calendar.ts";
 import type { CalendarEvent } from "../calendar/types.ts";
 import { isLog, joinLogs } from "../decks/log.ts";
+import { isResult, type ExamResult } from "../exam/exam.ts";
 import { joinMilestones } from "../progress/milestones.ts";
 import type { Card, Deck, Review, Session, Shared } from "../decks/types.ts";
 
@@ -64,15 +65,16 @@ export function merge(a: Shared, b: Shared): Shared {
     deleted, profile, today, answered,
     streakDays: union(union(a.streakDays, b.streakDays), reached),
     readNotices: current.reduce<string[]>((all, s) => union(all, s.readNotices), []),
-    log: joinLogs(a.log ?? {}, b.log ?? {}), milestones: joinMilestones(a.milestones ?? {}, b.milestones ?? {}), events, removedEvents,
+    log: joinLogs(a.log ?? {}, b.log ?? {}), milestones: joinMilestones(a.milestones ?? {}, b.milestones ?? {}),
+    exams: joinById<ExamResult>(a.exams ?? [], b.exams ?? [], (x, y) => (y.right > x.right ? y : x)).sort((x, y) => x.id.localeCompare(y.id)), events, removedEvents,
   };
 }
 
 export const total = (answered: Record<string, number>) => Object.values(answered).reduce((sum, n) => sum + n, 0);
 
 export function shared(s: Shared): Shared {
-  const { decks, deleted, profile, streakDays, today, answered, readNotices, log = {}, milestones = {}, events = [], removedEvents = [] } = s;
-  return { decks, deleted, profile, streakDays, today, answered, readNotices, log, milestones, events, removedEvents };
+  const { decks, deleted, profile, streakDays, today, answered, readNotices, log = {}, milestones = {}, exams = [], events = [], removedEvents = [] } = s;
+  return { decks, deleted, profile, streakDays, today, answered, readNotices, log, milestones, exams, events, removedEvents };
 }
 
 /** A shape check, so one bad request or file cannot damage the saved copy. */
@@ -94,5 +96,6 @@ export function isShared(v: unknown): v is Shared {
     && Array.isArray(s.decks) && s.decks.every(isDeck)
     && (s.log === undefined || isLog(s.log))
     && (s.milestones === undefined || (!!s.milestones && texts(Object.values(s.milestones))))
+    && (s.exams === undefined || (Array.isArray(s.exams) && s.exams.every(isResult)))
     && (s.events === undefined || (Array.isArray(s.events) && s.events.every(isEvent))) && (s.removedEvents === undefined || texts(s.removedEvents));
 }
