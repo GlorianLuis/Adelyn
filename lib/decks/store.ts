@@ -96,12 +96,13 @@ export const setSetting = (change: Partial<Settings>) => update((s) => ({ settin
 export const setProfile = (change: { name?: string; goal?: number }) => update((s) => ({ profile: { ...s.profile, ...change, changedAt: Date.now() } }));
 export const answeredToday = (s: State) => total(s.answered);
 
-export async function addDeck(name: string, found: Question[], text: string) {
+export async function addDeck(name: string, found: Question[], text: string, subject = "") {
   const id = crypto.randomUUID(), now = Date.now();
   const lesson = !!text && await keepLesson(id, text);
   const questions = found.map((q) => ({ ...q, id: crypto.randomUUID(), changedAt: now }));
+  if (subject) subject = tidyName(subject, subjectsOf(getState().decks));
   const saved = update((s) => ({ decks: [{
-    id, name, nameAt: now, questions, removed: [], review: {}, sessions: [], createdAt: now, progressAt: 0, ...(lesson ? { lesson } : {}), color: DECK_COLORS[s.decks.length % DECK_COLORS.length],
+    id, name, nameAt: now, questions, removed: [], review: {}, sessions: [], createdAt: now, progressAt: 0, ...(lesson ? { lesson } : {}), ...(subject ? { subject, subjectAt: now } : {}), color: DECK_COLORS[s.decks.length % DECK_COLORS.length],
   }, ...s.decks] }));
   return { id, saved };
 }

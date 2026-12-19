@@ -6,13 +6,14 @@ import { mistakes, nextDue, resumable, timesLeft } from "@/lib/decks/review";
 import { LessonDialog } from "../lesson/LessonDialog";
 import { Dialog } from "../shared/Dialog";
 import { Icon } from "../shared/icons";
+import { SubjectDialog } from "../subjects/SubjectDialog";
 import { EditCard } from "./EditCard";
 import { RoundChoice } from "./RoundChoice";
 import "./styles/decks.css";
 import "./styles/exam-plans.css";
 
 export function DeckDetail({ deck, state }: { deck: Deck; state: State }) {
-  const [open, setOpen] = useState<"rename" | "delete" | "lesson">();
+  const [open, setOpen] = useState<"rename" | "subject" | "delete" | "lesson">();
   const [editing, setEditing] = useState<Card>();
   const [error, setError] = useState("");
   const name = useRef<HTMLInputElement>(null);
@@ -36,14 +37,15 @@ export function DeckDetail({ deck, state }: { deck: Deck; state: State }) {
     <a className="text-button" href="#/">Back to My Decks</a>
     <div className="decks-head">
       <div><h1>{deck.name}</h1>
-        <p className="muted">{count(deck.questions.length, "question")}. {resume ? "You have a quiz in progress." : plan ? `${plan.event.title} is ${untilText(plan.day, state.today)}. ${plan.today ? `${plan.today} to study today.` : "Today’s part is done."}` : due ? `${due} to study now.` : next ? `All caught up. Next review: ${niceDay(next)}.` : ""}</p></div>
+        <p className="muted">{deck.subject && `${deck.subject}. `}{count(deck.questions.length, "question")}. {resume ? "You have a quiz in progress." : plan ? `${plan.event.title} is ${untilText(plan.day, state.today)}. ${plan.today ? `${plan.today} to study today.` : "Today’s part is done."}` : due ? `${due} to study now.` : next ? `All caught up. Next review: ${niceDay(next)}.` : ""}</p></div>
       <a className="primary" href={!resume && !due ? `#/study/${deck.id}/all` : ahead ? `#/study/${deck.id}` : studyLink(state, deck)}>{resume ? "Resume" : !due ? "Practice All" : ahead ? "Study Ahead" : "Study"}</a>
     </div>
-    {(deck.lesson || missed > 0) && <div className="deck-lesson">
+    <div className="deck-lesson">
       {deck.lesson && <button className="secondary" onClick={() => setOpen("lesson")}>Read Lesson</button>}
       {missed > 0 && <a className="text-button" href={`#/practice/${deck.id}`}>Practice {count(missed, "Mistake")}</a>}
       {deck.lesson && <a className="text-button" href={`#/add/${deck.id}`}>Make New Questions</a>}
-    </div>}
+      <button className="text-button" onClick={() => setOpen("subject")}>{deck.subject ? "Change Subject" : "Add to a Subject"}</button>
+    </div>
     {deck.questions.length > 10 && <div className="round-choice"><RoundChoice round={state.settings.round} /></div>}
     <section className="sessions glass">
       <h2>Past Sessions</h2>
@@ -67,6 +69,7 @@ export function DeckDetail({ deck, state }: { deck: Deck; state: State }) {
     </div>
     {open === "lesson" && <LessonDialog deck={deck} onClose={close} />}
     {editing && <EditCard deckId={deck.id} card={editing} only={deck.questions.length === 1} onClose={() => setEditing(undefined)} />}
+    {open === "subject" && <SubjectDialog deck={deck} decks={state.decks} onClose={close} />}
     {open === "rename" && (
       <Dialog title="Rename Deck" kind="sheet" onClose={close}>
         <form onSubmit={rename} noValidate>

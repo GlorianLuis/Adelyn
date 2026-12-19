@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { addDeck, type Deck } from "@/lib/decks/store";
+import { subjectsOf } from "@/lib/subjects/subjects";
 import { ACCEPTS, prepare } from "@/lib/lesson/prepare";
 import { readLesson } from "@/lib/lesson/saved";
 import { readLines, type Progress } from "@/lib/quiz/progress";
@@ -8,8 +9,10 @@ import { react } from "@/lib/settings/feedback";
 import { getKey } from "@/lib/settings/key";
 import { KeyDialog } from "../settings/KeyDialog";
 import { Select } from "../shared/Select";
+import { SubjectField } from "../subjects/SubjectField";
 import { MakingQuiz } from "./MakingQuiz";
 import "./styles/decks.css";
+import "../subjects/styles/subjects.css";
 
 type Problem = { field: "title" | "text" | "send"; message: string };
 
@@ -18,9 +21,10 @@ const styles = [{ value: "both", label: "Both" }, { value: "choice", label: "Mul
 const start: Progress = { step: "read", drafted: 0, expect: 0, words: 0, reading: false, waiting: false };
 
 /** "from" is a deck whose lesson is used again, so nothing has to be uploaded twice. */
-export function AddLesson({ hasServerKey, from, onMessage }: { hasServerKey: boolean; from?: Deck; onMessage: (message: string) => void }) {
+export function AddLesson({ decks, hasServerKey, from, onMessage }: { decks: Deck[]; hasServerKey: boolean; from?: Deck; onMessage: (message: string) => void }) {
   const [problem, setProblem] = useState<Problem>();
   const [style, setStyle] = useState("both");
+  const [subject, setSubject] = useState(from?.subject ?? "");
   const [names, setNames] = useState<string[]>([]);
   // Asks for a key as soon as this opens, so nobody fills in a lesson and then gets stopped.
   const [askKey, setAskKey] = useState<{ problem?: string; thenMake: boolean } | undefined>(() => (hasServerKey || getKey() ? undefined : { thenMake: false }));
@@ -69,7 +73,7 @@ export function AddLesson({ hasServerKey, from, onMessage }: { hasServerKey: boo
       if (body && "needsKey" in body && body.needsKey) { setBusy(false); return setAskKey({ problem: body.error, thenMake: true }); }
       if (!body || !("questions" in body)) return stop("send", body?.error ?? "Your questions couldn’t be made. Try again in a moment.");
       react("done");
-      const { id, saved } = await addDeck(title, body.questions, body.lesson);
+      const { id, saved } = await addDeck(title, body.questions, body.lesson, subject);
       if (!saved) onMessage("This browser is out of space, so this deck won’t be kept after you close it.");
       else if (body.partial) onMessage("Part of this lesson couldn’t be covered. For full coverage, delete this deck and try again later.");
       else if (skipped) onMessage("The text was covered, but some pictures were left out because there were too many or they were too big.");
@@ -85,6 +89,7 @@ export function AddLesson({ hasServerKey, from, onMessage }: { hasServerKey: boo
       <label className="field" htmlFor="title">Deck name</label>
       <input id="title" name="title" type="text" maxLength={60} defaultValue={again && `${again.name.slice(0, 54)} (new)`} placeholder="Biology chapter 3" aria-invalid={problem?.field === "title"} />
       {error("title")}
+      <SubjectField subjects={subjectsOf(decks)} value={subject} onChange={setSubject} />
       <label className="field" htmlFor="text">Lesson text</label>
       <textarea id="text" name="text" placeholder="Paste your notes here" aria-invalid={problem?.field === "text"} />
       {error("text")}

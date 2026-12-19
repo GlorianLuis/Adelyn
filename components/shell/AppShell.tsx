@@ -104,7 +104,7 @@ export function AppShell({ hasPasscode, hasServerKey }: { hasPasscode: boolean; 
         </header>
         <div className="content">
           <main key={hash} className="enter">
-            {screen === "add" ? <AddLesson hasServerKey={hasServerKey} from={deck?.lesson ? deck : undefined} onMessage={setMessage} />
+            {screen === "add" ? <AddLesson decks={state.decks} hasServerKey={hasServerKey} from={deck?.lesson ? deck : undefined} onMessage={setMessage} />
               : screen === "settings" ? <SettingsScreen state={state} hasServerKey={hasServerKey} onMessage={setMessage} onSignOut={askSignOut} />
               : screen === "calendar" ? <Calendar state={state} open={id} onMessage={setMessage} />
               : screen === "study" && deck ? <Quiz deck={deck} mode={mode === "all" || mode === "plan" ? mode : "due"} plan={planOf(state, deck.id)} />
