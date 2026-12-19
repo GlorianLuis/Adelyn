@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import type { Deck, Shared } from "../lib/decks/types.ts";
-import { groupDecks, subjectsOf, tidyName } from "../lib/subjects/subjects.ts";
+import type { Deck, Shared, State } from "../lib/decks/types.ts";
+import { groupDecks, pickMixed, subjectsOf, tidyName } from "../lib/subjects/subjects.ts";
 import { isShared, merge } from "../lib/sync/merge.ts";
 
 const deck = (id: string, subject?: string, subjectAt = subject === undefined ? undefined : 1): Deck => ({ id, name: id, color: "#fff", nameAt: 0, removed: [], review: {}, createdAt: 1, progressAt: 0, sessions: [], questions: [], ...(subjectAt ? { subject, subjectAt } : {}) });
@@ -26,4 +26,22 @@ test("the latest subject wins on every device, also when it was taken off", () =
 test("data without subjects is fine, and damaged ones are refused", () => {
   assert.ok(isShared(side([deck("a"), deck("b", "Ethics")])));
   assert.ok(!isShared(side([{ ...deck("a"), subject: 5 } as unknown as Deck])));
+});
+
+test("mixes what each deck has for today, and a round limits it", () => {
+  const full = (id: string, n: number, review: Deck["review"] = {}): Deck => ({ ...deck(id, "Nursing"), review, questions: Array.from({ length: n }, (_, i) => ({ id: `${id}${i}`, changedAt: 0, kind: "typed", question: "q", answer: "a", accepted: [], wrong: [], quote: "" })) });
+  const today = "2026-12-19", later = { box: 1, due: "2026-12-25", at: 5 };
+  const decks = [full("a", 8), full("b", 6, { b0: later, b1: { ...later, at: 9 } })];
+  const exam = { id: "e", title: "Final", kind: "exam" as const, note: "", day: "2026-12-24", endDay: "2026-12-24", start: "", end: "", repeat: "none" as const, until: "", skipped: [], deckId: "a", changedAt: 1 };
+  const pick = (round: number, all = false) => pickMixed({ decks, events: [exam], today, settings: { round } as State["settings"] }, decks, all).map((m) => m.card.id).sort();
+  // Deck a has 2 a day until the exam, and deck b has 4 that are new.
+  assert.deepEqual(pick(0), ["a0", "a1", "b2", "b3", "b4", "b5"]);
+  assert.equal(pick(3).length, 3);
+  assert.equal(pick(0, true).length, 14);
+  assert.ok(!pick(12, true).some((id) => id === "b0" || id === "b1"));
+});
+test("a session that grew on one device replaces the shorter copy", () => {
+  const at = (right: number, of: number) => side([{ ...deck("a"), sessions: [{ id: "s", when: "2026-12-19", right, of }] }]);
+  for (const m of [merge(at(1, 2), at(1, 5)), merge(at(1, 5), at(1, 2))]) assert.equal(m.decks[0].sessions[0].of, 5);
+  assert.equal(merge(at(1, 5), at(2, 5)).decks[0].sessions[0].right, 2);
 });

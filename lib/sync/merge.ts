@@ -30,8 +30,8 @@ function mergeDeck(a: Deck, b: Deck): Deck {
     ...a, name: named.name, nameAt: named.nameAt, removed,
     questions: joinById<Card>(a.questions, b.questions, (x, y) => (y.changedAt > x.changedAt ? y : x)).filter((q) => !removed.includes(q.id)),
     review: joinReviews(a.review, b.review),
-    // A session only ever changes when an answer is marked right afterward.
-    sessions: joinById<Session>(a.sessions, b.sessions, (x, y) => (y.right > x.right ? y : x))
+    // A session grows while a mixed quiz goes on, and an answer can be marked right afterward.
+    sessions: joinById<Session>(a.sessions, b.sessions, (x, y) => (y.of > x.of || (y.of === x.of && y.right > x.right) ? y : x))
       .sort((x, y) => y.when.localeCompare(x.when) || y.id.localeCompare(x.id)),
     progress: newer.progress, progressAt: newer.progressAt,
     ...(subjectAt ? { subject, subjectAt } : {}),

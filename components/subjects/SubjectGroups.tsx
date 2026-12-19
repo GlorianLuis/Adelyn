@@ -27,6 +27,7 @@ export function SubjectGroups({ state }: { state: State }) {
               <span><strong>{g.name || "Other Decks"}</strong><span className="muted small">{count(g.decks.length, "deck")}{due > 0 && `, ${due} to study`}</span></span>
             </button>
             {g.name && <button className="text-button" aria-label={`Edit ${g.name}`} onClick={() => setEditing(g.name)}>Edit</button>}
+            {g.name && <a className="secondary" aria-label={`${due ? "Study" : "Practice"} ${g.name}`} href={`#/subject/${encodeURIComponent(g.name)}${due ? "" : "/all"}`}>{due ? "Study" : "Practice"}</a>}
           </div>
           {open && <ul className="decks">{g.decks.map((d) => <DeckRow key={d.id} deck={d} state={state} />)}</ul>}
         </section>

@@ -8,7 +8,7 @@ import { merge, total } from "../sync/merge";
 import { addToLog, type Log } from "./log";
 import { planOf, studyLink, toStudy, untilText } from "./plan";
 import { dueCards, nextReview, resumable } from "./review";
-import type { Card, Deck, Progress, Review, Settings, Shared, State } from "./types";
+import type { Card, Deck, Progress, Review, Session, Settings, Shared, State } from "./types";
 import { upgradeDeck } from "./upgrade";
 
 export type { Card, Deck, FontSize, Settings, State } from "./types";
@@ -138,10 +138,13 @@ function countAnswer(s: State, ok: boolean, again: boolean) {
 }
 export const addFocus = (seconds: number) => update((s) => ({ log: addToLog(s.log, s.today, deviceId(), { focus: Math.round(seconds) }) }));
 
-/** Saves an answer from the mistakes list, which isn't a session of any one deck. */
-export const recordPractice = (id: string, cardId: string, ok: boolean, before: Review | undefined, again = false, shaky = false) => update((s) => ({
+/** Saves an answer from a quiz that mixes decks. "session" is this deck's own part of the score, and the mistakes list has none. */
+export const recordPractice = (id: string, cardId: string, ok: boolean, before: Review | undefined, again = false, shaky = false, session?: Session) => update((s) => ({
   ...countAnswer(s, ok, again),
-  decks: s.decks.map((d) => (d.id === id ? { ...d, review: { ...d.review, [cardId]: nextReview(before, ok, s.today, Date.now(), shaky) } } : d)),
+  decks: s.decks.map((d) => (d.id === id ? {
+    ...d, review: { ...d.review, [cardId]: nextReview(before, ok, s.today, Date.now(), shaky) },
+    ...(session ? { sessions: [session, ...d.sessions.filter((x) => x.id !== session.id)] } : {}),
+  } : d)),
 }));
 
 /**

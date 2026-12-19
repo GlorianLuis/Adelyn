@@ -2,6 +2,7 @@
 
 .subject + .subject { margin-top: 20px; }
 .subject-head { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+.subject-head .secondary { min-height: 44px; padding: 0 20px; }
 .subject-toggle { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; min-height: 52px; text-align: left; }
 .subject-toggle > svg { color: var(--brand-text); transform: rotate(-90deg); transition: transform .3s var(--ease); }
 .subject-toggle[aria-expanded="true"] > svg { transform: none; }

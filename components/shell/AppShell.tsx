@@ -21,12 +21,16 @@ import { Quiz } from "../study/Quiz";
 import { Results } from "../study/Results";
 import { TimerAlert, TimerButton } from "../timer/TimerParts";
 import { TimerDialog } from "../timer/TimerDialog";
+import { decksIn } from "@/lib/subjects/subjects";
+import { SubjectQuiz } from "../subjects/SubjectQuiz";
 import { Notifications, unreadNotices } from "./Notifications";
 import "./styles/shell.css";
 
 /** What a message at the bottom can offer, such as bringing back a deleted event. */
 export type Say = (text: string, undo?: () => void) => void;
 
+/** A subject's name from the address. One typed by hand can be broken. */
+const readName = (text: string) => { try { return decodeURIComponent(text); } catch { return ""; } };
 const onHash = (run: () => void) => { addEventListener("hashchange", run); return () => removeEventListener("hashchange", run); };
 
 export function AppShell({ hasPasscode, hasServerKey }: { hasPasscode: boolean; hasServerKey: boolean }) {
@@ -68,7 +72,7 @@ export function AppShell({ hasPasscode, hasServerKey }: { hasPasscode: boolean; 
   const streak = streakLength(state);
   const due = state.decks.reduce((n, d) => n + toStudy(state, d), 0);
   const wrong = state.decks.reduce((n, d) => n + mistakes(d).length, 0);
-  const inQuiz = screen === "study" || screen === "practice";
+  const subject = screen === "subject" ? readName(id) : "", inQuiz = ["study", "practice", "subject"].includes(screen);
   const unread = state.settings.quiet ? 0 : unreadNotices(state).length;
   const bell = state.settings.quiet ? "quiet" : "bell";
   const flame = <span className={state.streakDays.includes(state.today) ? "lit" : ""}><Icon name="flame" size={28} /></span>;
@@ -96,7 +100,7 @@ export function AppShell({ hasPasscode, hasServerKey }: { hasPasscode: boolean; 
         </nav>
       </aside>
 
-      <div className={`stage ${["study", "results", "settings", "add", "mistakes", "practice", "progress"].includes(screen) ? "focused" : screen === "calendar" ? "whole" : ""}`}>
+      <div className={`stage ${["study", "results", "settings", "add", "mistakes", "practice", "progress", "subject"].includes(screen) ? "focused" : screen === "calendar" ? "whole" : ""}`}>
         <header className="top">
           {logo}
           <TimerButton chip onClick={() => setTimerOpen(true)} />
@@ -108,6 +112,7 @@ export function AppShell({ hasPasscode, hasServerKey }: { hasPasscode: boolean; 
               : screen === "settings" ? <SettingsScreen state={state} hasServerKey={hasServerKey} onMessage={setMessage} onSignOut={askSignOut} />
               : screen === "calendar" ? <Calendar state={state} open={id} onMessage={setMessage} />
               : screen === "study" && deck ? <Quiz deck={deck} mode={mode === "all" || mode === "plan" ? mode : "due"} plan={planOf(state, deck.id)} />
+              : subject && decksIn(state.decks, subject).length ? <SubjectQuiz state={state} subject={subject} all={mode === "all"} />
               : screen === "practice" ? <Practice decks={state.decks} deckId={id} />
               : screen === "mistakes" ? <Mistakes decks={state.decks} />
               : screen === "progress" ? <ProgressScreen state={state} />
