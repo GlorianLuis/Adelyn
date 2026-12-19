@@ -3,6 +3,7 @@ import { useState } from "react";
 import { count, setProfile, setSetting, type FontSize, type State } from "@/lib/decks/store";
 import { useSyncStatus, type SyncStatus } from "@/lib/sync/client";
 import { useKey } from "@/lib/settings/key";
+import { ROUNDS } from "../decks/RoundChoice";
 import { KeyDialog } from "./KeyDialog";
 import { BackupDialog } from "./BackupDialog";
 import { Dialog } from "../shared/Dialog";
@@ -39,7 +40,7 @@ type Props = { state: State; hasServerKey: boolean; onMessage: (message: string)
 export function SettingsScreen({ state, hasServerKey, onMessage, onSignOut }: Props) {
   const { settings, profile } = state;
   const sync = useSyncStatus(), key = useKey();
-  const [open, setOpen] = useState<"font" | "account" | "backup" | "key">();
+  const [open, setOpen] = useState<"font" | "round" | "account" | "backup" | "key">();
   const close = () => setOpen(undefined);
   const toggle = (key: Key, icon: IconName, label: string, note?: string) =>
     <Switch icon={icon} label={label} note={note} on={settings[key]} onChange={(on) => setSetting({ [key]: on })} />;
@@ -57,6 +58,7 @@ export function SettingsScreen({ state, hasServerKey, onMessage, onSignOut }: Pr
       {toggle("quiet", "quiet", "Do not disturb", "Mutes sounds, haptics and reminders")}
       <h2>Yours</h2>
       <Opens icon="account" label="Account" note={profile.name} onClick={() => setOpen("account")} />
+      <Opens icon="decks" label="Questions per round" note={ROUNDS.find((r) => r.value === settings.round)?.label} onClick={() => setOpen("round")} />
       <Opens icon="key" label="Gemini key" note={key ? "Saved on this device" : hasServerKey ? "Already set up" : "Not added yet"} onClick={() => setOpen("key")} />
       <Opens icon="backup" label="Backup" note="Download or restore your decks" onClick={() => setOpen("backup")} />
       <Opens icon="out" label="Sign out" onClick={onSignOut} />
@@ -66,6 +68,15 @@ export function SettingsScreen({ state, hasServerKey, onMessage, onSignOut }: Pr
       <Dialog title="Font size" kind="sheet" onClose={close}>
         <fieldset className="fonts">{fonts.map(([id, label]) => (
           <label key={id}><input type="radio" name="font" checked={settings.font === id} onChange={() => setSetting({ font: id })} />{label}</label>
+        ))}</fieldset>
+        <div className="dialog-actions"><button className="primary" onClick={close}>Done</button></div>
+      </Dialog>
+    )}
+    {open === "round" && (
+      <Dialog title="Questions per round" kind="sheet" onClose={close}>
+        <p className="muted">Your decks keep every question. This is how many come up at a time.</p>
+        <fieldset className="fonts">{ROUNDS.map((r) => (
+          <label key={r.value}><input type="radio" name="round" checked={settings.round === r.value} onChange={() => setSetting({ round: r.value })} />{r.label}</label>
         ))}</fieldset>
         <div className="dialog-actions"><button className="primary" onClick={close}>Done</button></div>
       </Dialog>

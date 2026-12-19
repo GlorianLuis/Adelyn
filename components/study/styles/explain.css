@@ -1,0 +1,4 @@
+.explain > p:first-child { margin-top: 16px; font-size: 1.125rem; line-height: 1.6; font-weight: 400; overflow-wrap: anywhere; }
+.explain-wait { display: grid; justify-items: center; gap: 8px; padding: 16px 0 0; text-align: center; }
+.explain-wait .buddy { animation: explain-nod 1.4s var(--ease) infinite alternate; }
+@keyframes explain-nod { to { transform: translateY(-8px); } }

@@ -1,0 +1,51 @@
+/* Checked to stay apart for color-blind eyes, in light and dark. */
+:root { --part-known: #2f7d4a; --part-learning: #e0a100; --part-missed: #c2410c; --part-fresh: #dcd2bb; }
+:root[data-theme="dark"] { --part-known: #2c9460; --part-learning: #cc9200; --part-missed: #c93a30; --part-fresh: #655a42; }
+.part-known { background: var(--part-known); }
+.part-learning { background: var(--part-learning); }
+.part-missed { background: var(--part-missed); }
+.part-fresh { background: var(--part-fresh); }
+
+.figures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 24px; margin: 16px 0 24px; }
+.figures strong { display: block; margin: 4px 0; font-size: 2rem; line-height: 1.15; letter-spacing: -.02em; }
+.progress-part { margin-bottom: 16px; padding: 24px; border-radius: 28px; }
+.progress-part .segments { margin: 16px 0 8px; }
+.progress-part .select { max-width: 320px; }
+.progress-none { padding: 24px 0 8px; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 16px 0 8px; font-size: .875rem; }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.legend i { width: 12px; height: 12px; border-radius: 4px; }
+.deck-stats li { border-top: 1px solid var(--line); }
+.deck-stats a { display: grid; gap: 8px; padding: 16px 0; }
+.deck-stats a > span:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.deck-stats a > span:first-child span { flex: none; font-size: .9375rem; }
+.deck-stats strong { min-width: 0; overflow-wrap: anywhere; }
+.deck-stats a:hover strong { color: var(--brand-text); }
+.parts { display: flex; gap: 2px; height: 8px; overflow: hidden; border-radius: 4px; }
+.parts i { flex: 1 1 4px; min-width: 4px; }
+
+.plot { position: relative; height: 200px; margin-top: 16px; border-radius: 12px; touch-action: pan-y; }
+.plot svg { display: block; overflow: visible; }
+.plot text { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.plot-grid { stroke: var(--line); stroke-width: 1; shape-rendering: crispEdges; }
+.plot-cross { stroke: var(--field); stroke-width: 1; }
+.plot-line { fill: none; stroke: var(--brand-text); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.plot-dot { fill: var(--brand-text); stroke: var(--glass-solid); stroke-width: 2; }
+.plot .plot-value { fill: var(--ink); font-size: 14px; font-weight: 700; }
+.plot-bar { fill: var(--brand-deep); transition: opacity .2s; }
+.plot:has(.plot-bar.on) .plot-bar:not(.on) { opacity: .55; }
+.plot-tip { position: absolute; top: -38px; width: max-content; padding: 6px 12px; border-radius: 12px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 8px 24px -12px rgba(60, 40, 0, .5); color: var(--muted); font-size: .8125rem; line-height: 1.35; text-align: center; transform: translateX(-50%); pointer-events: none; }
+.plot-tip strong { display: block; color: var(--ink); font-size: .9375rem; }
+.plot .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.progress-part table { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: .9375rem; font-variant-numeric: tabular-nums; }
+.progress-part :is(th, td) { padding: 10px 8px 10px 0; border-top: 1px solid var(--line); text-align: right; }
+.progress-part :is(th, td):first-child { text-align: left; }
+.progress-part th { color: var(--muted); font-weight: 600; }
+@media (max-width: 480px) {
+  .figures { gap: 12px; }
+  .figures p { font-size: .8125rem; line-height: 1.35; }
+  .figures strong { font-size: 1.375rem; }
+  .progress-part { padding: 20px 16px; }
+}

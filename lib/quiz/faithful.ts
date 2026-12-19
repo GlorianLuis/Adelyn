@@ -37,6 +37,9 @@ function outsideFacts(lesson: string) {
   };
 }
 
+/** True when a text has no name or number that its source lacks. */
+export const staysInside = (text: string, source: string) => !outsideFacts(source)(text);
+
 /**
  * Keeps only questions whose quote is really in the lesson and whose answer is
  * really in that quote, and that add no name or number of their own. Everything else the AI sent is thrown away.

@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useRef, useState, type DragEvent, type MouseEvent } from "react";
-import { clock, dayText, eventsOn, minutes, reviewsOn, sideBySide, timeText } from "@/lib/calendar/calendar";
+import { clock, dayText, eventsOn, minutes, sideBySide, timeText } from "@/lib/calendar/calendar";
 import type { State } from "@/lib/decks/store";
-import { EventChip, ReviewLines, type Actions } from "./DayItems";
+import { EventChip, ReviewLines, workText, type Actions } from "./DayItems";
 
 const HOUR = 52;
 const minuteNow = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
@@ -68,6 +68,6 @@ export function TimeView({ state, days, actions }: { state: State; days: string[
 }
 
 function ReviewTotal({ state, day, actions }: { state: State; day: string; actions: Actions }) {
-  const n = reviewsOn(state.decks, day, state.today).reduce((sum, r) => sum + r.n, 0);
-  return n > 0 && <button className="event-chip review" onClick={() => actions.onDay(day)}><span>{n} to review</span></button>;
+  const work = workText(state, day);
+  return work && <button className="event-chip review" onClick={() => actions.onDay(day)}><span>{work}</span></button>;
 }

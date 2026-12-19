@@ -1,0 +1,15 @@
+.exam-plans { margin: 0 0 24px; border-block: 1px solid var(--line); }
+.exam-plans li { display: flex; align-items: center; gap: 16px; min-height: 76px; padding: 12px 0; }
+.exam-plans li + li { border-top: 1px solid var(--line); }
+.exam-plans div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.exam-plans .primary { min-height: 44px; padding: 0 22px; }
+.exam-plans .text-button { white-space: nowrap; }
+
+/* The sidebar has these on a computer. */
+.deck-links { display: none; }
+@media (max-width: 760px) {
+  .deck-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+  .deck-links a { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 24px; background: var(--tint); font-weight: 600; }
+  .deck-links b { color: var(--brand-text); }
+}
+.round-choice { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 24px; margin: -8px 0 24px; }

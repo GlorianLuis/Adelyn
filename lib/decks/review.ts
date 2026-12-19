@@ -1,7 +1,7 @@
 import type { Card, Deck, Review } from "./types.ts";
 
 // Days to wait after each right answer in a row. A miss goes back to the start.
-const WAIT = [0, 1, 3, 7, 14, 30];
+export const WAIT = [0, 1, 3, 7, 14, 30];
 
 export function addDays(day: string, days: number) {
   const d = new Date(`${day}T12:00`);
@@ -10,12 +10,24 @@ export function addDays(day: string, days: number) {
 }
 
 export function nextReview(before: Review | undefined, right: boolean, today: string, at: number): Review {
-  if (!right) return { box: 0, due: today, at };
+  const since = before ? before.since : today, first = since ? { since } : {};
+  if (!right) return { box: 0, due: today, at, ...first, left: TO_FIX };
+  const left = Math.max(0, timesLeft(before) - 1), still = left ? { left } : {};
   // Extra practice before a question is due doesn't push it further away.
-  if (before && before.due > today) return { ...before, at };
+  if (before && before.due > today) return { box: before.box, due: before.due, at, ...first, ...still };
   const box = Math.min((before?.box ?? 0) + 1, WAIT.length - 1);
-  return { box, due: addDays(today, WAIT[box]), at };
+  return { box, due: addDays(today, WAIT[box]), at, ...first, ...still };
 }
+
+export const shuffle = <T,>(list: T[]) => list.map((v) => [Math.random(), v] as const).sort((a, b) => a[0] - b[0]).map(([, v]) => v);
+/** Part of a whole deck. The ones answered longest ago go first, so a few rounds get through all of it. */
+export const oneRound = (deck: Deck, size: number) =>
+  (size ? shuffle(deck.questions).sort((a, b) => (deck.review[a.id]?.at ?? 0) - (deck.review[b.id]?.at ?? 0)).slice(0, size) : deck.questions);
+
+/** A missed question needs this many right answers to leave the mistakes list (ark, 2026-12-19). */
+const TO_FIX = 2;
+export const timesLeft = (review: Review | undefined) => review?.left ?? (review?.box === 0 ? TO_FIX : 0);
+export const mistakes = (deck: Deck): Card[] => deck.questions.filter((c) => timesLeft(deck.review[c.id]) > 0);
 
 /** What to study now: missed questions first, then the ones due, then new ones in lesson order. */
 export function dueCards(deck: Deck, today: string): Card[] {

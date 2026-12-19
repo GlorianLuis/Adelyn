@@ -1,16 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { backupText, readBackup, restore } from "../lib/backup/backup.ts";
-import { eventsOn, isEvent, monthDays, moved, occursOn, otherMonth, reviewsOn, sideBySide, timeText } from "../lib/calendar/calendar.ts";
+import { eventsOn, isEvent, monthDays, moved, occursOn, otherMonth, sideBySide, timeText } from "../lib/calendar/calendar.ts";
 import type { CalendarEvent } from "../lib/calendar/types.ts";
-import type { Deck, Shared } from "../lib/decks/types.ts";
+import type { Shared } from "../lib/decks/types.ts";
 import { isShared, merge } from "../lib/sync/merge.ts";
 
 const event = (more: Partial<CalendarEvent> = {}): CalendarEvent => ({ id: "e", title: "Exam", kind: "exam", note: "", day: "2026-12-18", endDay: "2026-12-18",
   start: "", end: "", repeat: "none", until: "", skipped: [], deckId: "", changedAt: 1, ...more });
 const at = (id: string, start: string, end: string) => event({ id, start, end });
 const side = (more: Partial<Shared> = {}): Shared => ({ decks: [], deleted: [], profile: { name: "Adelyn", goal: 10, changedAt: 0 },
-  streakDays: [], today: "2026-12-18", answered: {}, readNotices: [], events: [], removedEvents: [], ...more });
+  streakDays: [], today: "2026-12-18", answered: {}, readNotices: [], log: {}, events: [], removedEvents: [], ...more });
 const hits = (e: CalendarEvent, list: string[]) => list.filter((d) => occursOn(e, d));
 
 test("an event can last several days", () =>
@@ -42,13 +42,6 @@ test("moving keeps the length and stays inside the day", () => {
   const m = moved(at("a", "09:00", "10:30"), 3, 23 * 60 + 30);
   assert.deepEqual([m.day, m.endDay, m.start, m.end], ["2026-12-21", "2026-12-21", "22:30", "24:00"]);
 });
-test("late reviews count toward today", () => {
-  const review = { 1: { box: 1, due: "2026-12-10", at: 1 }, 2: { box: 1, due: "2026-12-18", at: 1 }, 3: { box: 1, due: "2026-12-20", at: 1 } };
-  const deck = { id: "d", questions: ["1", "2", "3", "4"].map((id) => ({ id })), review } as unknown as Deck;
-  const n = (day: string) => reviewsOn([deck], day, "2026-12-18").map((r) => r.n);
-  assert.deepEqual([n("2026-12-10"), n("2026-12-18"), n("2026-12-20")], [[], [2], [1]]);
-});
-
 test("syncing keeps the newest edit, and deleted events stay deleted", () => {
   const a = side({ events: [event({ title: "Old" }), event({ id: "gone" })] }), b = side({ events: [event({ title: "New", changedAt: 5 })], removedEvents: ["gone"] });
   for (const m of [merge(a, b), merge(b, a)]) assert.deepEqual(m.events.map((e) => e.title), ["New"]);

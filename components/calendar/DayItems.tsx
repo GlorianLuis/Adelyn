@@ -1,5 +1,6 @@
-import { eventsOn, reviewsOn, timeText } from "@/lib/calendar/calendar";
+import { eventsOn, timeText } from "@/lib/calendar/calendar";
 import type { CalendarEvent } from "@/lib/calendar/types";
+import { studyLink, workOn } from "@/lib/decks/plan";
 import { count, type State } from "@/lib/decks/store";
 
 /** What every view can do with an event. */
@@ -23,11 +24,17 @@ export function EventChip({ event, day, actions }: { event: CalendarEvent; day: 
   );
 }
 
-/** Questions coming back that day. Only today's can be studied now, so only those are links. */
+/** Everything to study on a day, such as "12 to study" before an exam or "3 to review". */
+export function workText(state: State, day: string) {
+  const work = workOn(state, day), n = work.reduce((sum, w) => sum + w.n, 0);
+  return n ? `${n} to ${work.some((w) => w.exam) ? "study" : "review"}` : "";
+}
+
+/** Questions planned or coming back that day. Only today's can be studied now, so only those are links. */
 export function ReviewLines({ state, day }: { state: State; day: string }) {
-  return reviewsOn(state.decks, day, state.today).map(({ deck, n }) => {
-    const text = <><span>{deck.name}</span><small>{count(n, "question")} to review</small></>;
-    return day === state.today ? <a key={deck.id} className="review-line" href={`#/study/${deck.id}`}>{text}</a> : <p key={deck.id} className="review-line">{text}</p>;
+  return workOn(state, day).map(({ deck, n, exam }) => {
+    const text = <><span>{deck.name}</span><small>{exam ? `${count(n, "question")} for ${exam.event.title}` : `${count(n, "question")} to review`}</small></>;
+    return day === state.today ? <a key={deck.id} className="review-line" href={studyLink(state, deck)}>{text}</a> : <p key={deck.id} className="review-line">{text}</p>;
   });
 }
 

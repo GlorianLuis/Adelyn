@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { extended, FIRST, isTimer, leftText, LONGEST, paused, resumed, started, stopped, timeLeft, typedLength } from "../lib/timer/timer.ts";
+import { extended, FIRST, isTimer, leftText, LONGEST, paused, resumed, started, startedFocus, stopped, studied, timeLeft, turned, typedLength } from "../lib/timer/timer.ts";
 
 const MIN = 60_000;
 
@@ -28,4 +28,12 @@ test("reads a typed length", () => {
 test("rejects damaged saves", () => {
   assert.ok(isTimer(FIRST) && isTimer(started(MIN, 5)));
   for (const bad of [null, {}, { ...FIRST, status: "x" }, { ...FIRST, length: 0 }, { ...FIRST, end: "soon" }]) assert.ok(!isTimer(bad));
+});
+
+test("focus goes from study to break and back, counting only study time", () => {
+  const t = startedFocus(25 * MIN, 5 * MIN, 0), rest = turned(t, 25 * MIN), next = turned(rest, 30 * MIN);
+  assert.deepEqual([t, rest, next].map((x) => [x.focus!.phase, x.focus!.round, x.length / MIN]), [["work", 1, 25], ["rest", 1, 5], ["work", 2, 25]]);
+  assert.deepEqual([studied(t, 10 * MIN), studied(rest, 27 * MIN), studied(paused(t, 4 * MIN), 99 * MIN), studied(started(MIN, 0), MIN)], [10 * MIN, 0, 4 * MIN, 0]);
+  assert.deepEqual([stopped(next).focus!.round, stopped(rest).length], [1, 25 * MIN]);
+  assert.ok(isTimer(rest) && !isTimer({ ...rest, focus: { phase: "nap" } }));
 });

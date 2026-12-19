@@ -109,7 +109,7 @@ export function Calendar({ state, open, onMessage }: { state: State; open: strin
         {view === "month" ? <MonthView state={state} date={date} phone={phone} actions={actions} />
           : view === "schedule" ? <ScheduleView key={date} state={state} date={date} actions={actions} />
           : <TimeView key={view} state={state} days={view === "day" ? [date] : week} actions={actions} />}
-        {dialog?.mode === "details" && <EventDetails event={dialog.event} day={dialog.day} deck={state.decks.find((d) => d.id === dialog.event.deckId)} onClose={close}
+        {dialog?.mode === "details" && <EventDetails state={state} event={dialog.event} day={dialog.day} onClose={close}
           onDelete={(one) => remove(dialog.event, dialog.day, one)}
           onEdit={(one) => setDialog(one ? { mode: "form", event: onlyDay(dialog.event, dialog.day, crypto.randomUUID()), series: dialog } : { mode: "form", event: dialog.event })} />}
         {dialog?.mode === "form" && <EventForm key={dialog.event.id} event={dialog.event} isNew={dialog.isNew} timePicked={dialog.timePicked} oneDay={!!dialog.series} decks={state.decks} onClose={close} onSave={(event) => save(event, dialog)} />}

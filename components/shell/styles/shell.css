@@ -9,6 +9,12 @@
 .nav:hover { background: var(--tint); }
 .nav[aria-current] { background: var(--soft); }
 .nav.last { margin-top: auto; }
+/* All of the sidebar fits on a short laptop screen. */
+@media (max-height: 780px) {
+  .side { padding-block: 12px; }
+  .side nav { gap: 2px; margin-top: 12px; }
+  .nav { min-height: 44px; border-radius: 16px; }
+}
 .lit { --icon-fill: #ff8a2b; }
 
 .top { display: none; }

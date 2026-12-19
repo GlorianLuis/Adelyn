@@ -1,5 +1,4 @@
 import { addDays } from "../decks/review.ts";
-import type { Deck } from "../decks/types.ts";
 import type { CalendarEvent, EventKind, Repeat } from "./types.ts";
 
 export const KINDS: { value: EventKind; label: string }[] = [
@@ -58,11 +57,6 @@ export function occursOn(e: CalendarEvent, day: string) {
 /** A day's events: all-day ones first, then by time. */
 export const eventsOn = (events: CalendarEvent[], day: string) => events.filter((e) => occursOn(e, day))
   .sort((a, b) => a.start.localeCompare(b.start) || b.end.localeCompare(a.end) || a.title.localeCompare(b.title));
-
-/** Questions that come back for review on a day. Late ones count toward today. */
-export const reviewsOn = (decks: Deck[], day: string, today: string) => (day < today ? [] : decks.map((deck) => ({
-  deck, n: deck.questions.filter((q) => { const due = deck.review[q.id]?.due; return !!due && (day === today ? due <= day : due === day); }).length,
-})).filter(({ n }) => n > 0));
 
 /** Puts events that overlap side by side. "of" is how many columns share the width. */
 export function sideBySide(events: CalendarEvent[]) {

@@ -86,6 +86,7 @@ export function EventForm({ event, decks, isNew, timePicked, oneDay, onClose, on
           {repeats && <DatePicker heading label="Until" none="No end date" min={e.day} value={e.until} onChange={(until) => set({ until })} />}
         </div>}
         {decks.length > 0 && <Select label="Deck to study (optional)" options={[{ value: "", label: "None" }, ...decks.map((d) => ({ value: d.id, label: d.name }))]} value={deckId} onChange={(id) => set({ deckId: id })} />}
+        {e.kind === "exam" && decks.length > 0 && <p className="muted small">{deckId ? "Its questions get spread over the days before the exam." : "Pick a deck to get a study plan for this exam."}</p>}
         <label className="field" htmlFor="event-note">Notes (optional)</label>
         <textarea id="event-note" className="short" value={e.note} onChange={(ev) => set({ note: ev.target.value })} />
         {oneDay ? <p className="muted small">Only {dayText(event.day, { weekday: "long", month: "long", day: "numeric" })} changes. The other days stay the same.</p>

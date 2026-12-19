@@ -1,0 +1,16 @@
+.mistakes { padding: 16px 24px 8px; border-radius: 28px; }
+.mistakes + .mistakes { margin-top: 16px; }
+.mistakes-deck { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; }
+.mistakes-deck h2 { min-width: 0; overflow-wrap: anywhere; }
+.mistakes-deck a { flex: none; }
+.mistakes li { border-top: 1px solid var(--line); }
+.mistakes summary { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 14px 0; list-style: none; cursor: pointer; }
+.mistakes summary::-webkit-details-marker { display: none; }
+.mistakes summary > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.mistakes summary strong { display: block; font-weight: 600; }
+.mistakes summary:hover strong { color: var(--brand-text); }
+.mistakes summary svg { color: var(--muted); transition: transform .3s var(--ease); }
+.mistakes [open] summary svg { transform: rotate(180deg); }
+.mistakes details > p { color: var(--good); overflow-wrap: anywhere; }
+.mistakes blockquote { margin-bottom: 20px; }
+@media (max-width: 480px) { .mistakes-head { flex-wrap: wrap; } .mistakes-head .primary { width: 100%; } }

@@ -1,16 +1,22 @@
 import { useSyncExternalStore } from "react";
-import { ring, wakeSound } from "../settings/feedback";
-import { extended, FIRST, isTimer, paused, resumed, started, stopped, timeLeft, type Timer } from "./timer";
+import { addFocus } from "../decks/store";
+import { chime, ring, wakeSound } from "../settings/feedback";
+import { extended, FIRST, isTimer, paused, resumed, started, startedFocus, stopped, studied, timeLeft, turned, type Timer } from "./timer";
 
 const KEY = "adelyn-timer";
 /** A timer that ended longer ago than this, such as while the laptop slept, shows its message without beeping. */
 const TOO_LATE = 60_000;
 
-/** The timer plus what's on screen: "left" to the second, and whether it's beeping right now. */
-export type TimerView = Timer & { ringing: boolean };
+/** How long the message about a change between study and break stays up. */
+const NEWS = 8000;
+
+/** The timer plus what's on screen: "left" to the second, if it's beeping, and if it just changed between study and break. */
+export type TimerView = Timer & { ringing: boolean; changed: boolean };
 
 let timer: Timer | null = null;
-let view: TimerView = { ...FIRST, ringing: false };
+let view: TimerView = { ...FIRST, ringing: false, changed: false };
+let changedAt = 0;
+let kept = true;
 let stopRing: (() => void) | undefined;
 let ticking = false;
 const listeners = new Set<() => void>();
@@ -24,9 +30,9 @@ function read(): Timer {
 }
 
 function show() {
-  const left = Math.ceil(timeLeft(timer!, Date.now()) / 1000) * 1000, ringing = !!stopRing;
-  if (view.status === timer!.status && view.left === left && view.length === timer!.length && view.end === timer!.end && view.ringing === ringing) return;
-  view = { ...timer!, left, ringing };
+  const left = Math.ceil(timeLeft(timer!, Date.now()) / 1000) * 1000, ringing = !!stopRing, changed = timer!.status === "running" && Date.now() - changedAt < NEWS;
+  if (view.status === timer!.status && view.left === left && view.length === timer!.length && view.end === timer!.end && view.ringing === ringing && view.changed === changed) return;
+  view = { ...timer!, left, ringing, changed };
   listeners.forEach((run) => run());
 }
 
@@ -50,7 +56,7 @@ function silence() { stopRing?.(); stopRing = undefined; }
 
 function set(next: Timer) {
   timer = next;
-  try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* It still runs until the page closes. */ }
+  try { localStorage.setItem(KEY, JSON.stringify(next)); kept = true; } catch { kept = false; /* It still runs until the page closes. */ }
   follow();
 }
 
@@ -65,13 +71,23 @@ function check() {
   const now = Date.now();
   if (timer?.status !== "running") return;
   if (now < timer.end) return show();
-  // With two tabs open, only the first one to get here beeps.
-  const other = read(), mine = !(other.status === "done" && other.end === timer.end);
-  if (mine && now - timer.end < TOO_LATE) {
+  // With two tabs open, only the first one to get here beeps and counts the time.
+  const other = read();
+  if (kept && (other.status !== timer.status || other.end !== timer.end)) { timer = other; return follow(); }
+  credit(timer.end);
+  const late = now - timer.end >= TOO_LATE;
+  if (timer.focus && !late) { chime(); changedAt = now; return set(turned(timer, now)); }
+  if (!late) {
     const stop = ring(() => { if (stopRing === stop) { stopRing = undefined; show(); } });
     stopRing = stop;
   }
   set({ ...timer, status: "done", left: 0 });
+}
+
+/** Adds the study time of this part to today. */
+function credit(until: number) {
+  const time = studied(timer!, until);
+  if (time >= 1000) addFocus(time / 1000);
 }
 
 function load() {
@@ -95,4 +111,10 @@ export function startTimer(length: number) { wakeSound(); silence(); set(started
 export const pauseTimer = () => set(paused(timer!, Date.now()));
 export function resumeTimer() { wakeSound(); set(resumed(timer!, Date.now())); }
 export const addTime = (more: number) => set(extended(timer!, more, Date.now()));
-export const stopTimer = () => set(stopped(timer!));
+export function stopTimer() { credit(Date.now()); set(stopped(timer!)); }
+
+export function startFocus(work: number, rest: number) { wakeSound(); silence(); changedAt = 0; set(startedFocus(work, rest, Date.now())); }
+/** Ends this part early and goes on to the next one. */
+export function skipPart() { wakeSound(); credit(Date.now()); changedAt = 0; set(turned(timer!, Date.now())); }
+export function startAgain() { if (timer!.focus) startFocus(timer!.focus.work, timer!.focus.rest); else startTimer(timer!.length); }
+export function hideChange() { changedAt = 0; show(); }

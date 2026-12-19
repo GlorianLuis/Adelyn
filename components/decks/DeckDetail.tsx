@@ -1,23 +1,28 @@
 "use client";
 import { useRef, useState, type FormEvent } from "react";
-import { count, dayKey, deleteDeck, dueCount, niceDay, renameDeck, type Card, type Deck } from "@/lib/decks/store";
-import { nextDue, resumable } from "@/lib/decks/review";
+import { count, dayKey, deleteDeck, dueCount, niceDay, renameDeck, type Card, type Deck, type State } from "@/lib/decks/store";
+import { planOf, studyLink, untilText } from "@/lib/decks/plan";
+import { mistakes, nextDue, resumable, timesLeft } from "@/lib/decks/review";
 import { LessonDialog } from "../lesson/LessonDialog";
 import { Dialog } from "../shared/Dialog";
 import { Icon } from "../shared/icons";
 import { EditCard } from "./EditCard";
+import { RoundChoice } from "./RoundChoice";
 import "./styles/decks.css";
+import "./styles/exam-plans.css";
 
-export function DeckDetail({ deck }: { deck: Deck }) {
+export function DeckDetail({ deck, state }: { deck: Deck; state: State }) {
   const [open, setOpen] = useState<"rename" | "delete" | "lesson">();
   const [editing, setEditing] = useState<Card>();
   const [error, setError] = useState("");
   const name = useRef<HTMLInputElement>(null);
   const due = dueCount(deck), next = nextDue(deck), resume = !!resumable(deck);
+  const plan = planOf(state, deck.id), missed = mistakes(deck).length;
+  const ahead = !!plan && !plan.today;
   const close = () => { setOpen(undefined); setError(""); };
   const when = (c: Card) => {
     const review = deck.review[c.id];
-    return !review ? "New" : review.box === 0 ? "Missed" : review.due <= dayKey() ? "Review now" : `Next: ${niceDay(review.due)}`;
+    return !review ? "New" : timesLeft(review) ? "Missed" : review.due <= dayKey() ? "Review now" : `Next: ${niceDay(review.due)}`;
   };
   function rename(e: FormEvent) {
     e.preventDefault();
@@ -31,13 +36,15 @@ export function DeckDetail({ deck }: { deck: Deck }) {
     <a className="text-button" href="#/">Back to My Decks</a>
     <div className="decks-head">
       <div><h1>{deck.name}</h1>
-        <p className="muted">{count(deck.questions.length, "question")}. {resume ? "You have a quiz in progress." : due ? `${due} to study now.` : next ? `All caught up. Next review: ${niceDay(next)}.` : ""}</p></div>
-      <a className="primary" href={`#/study/${deck.id}${resume || due ? "" : "/all"}`}>{resume ? "Resume" : due ? "Study" : "Practice All"}</a>
+        <p className="muted">{count(deck.questions.length, "question")}. {resume ? "You have a quiz in progress." : plan ? `${plan.event.title} is ${untilText(plan.day, state.today)}. ${plan.today ? `${plan.today} to study today.` : "Today’s part is done."}` : due ? `${due} to study now.` : next ? `All caught up. Next review: ${niceDay(next)}.` : ""}</p></div>
+      <a className="primary" href={!resume && !due ? `#/study/${deck.id}/all` : ahead ? `#/study/${deck.id}` : studyLink(state, deck)}>{resume ? "Resume" : !due ? "Practice All" : ahead ? "Study Ahead" : "Study"}</a>
     </div>
-    {deck.lesson && <div className="deck-lesson">
-      <button className="secondary" onClick={() => setOpen("lesson")}>Read Lesson</button>
-      <a className="text-button" href={`#/add/${deck.id}`}>Make New Questions</a>
+    {(deck.lesson || missed > 0) && <div className="deck-lesson">
+      {deck.lesson && <button className="secondary" onClick={() => setOpen("lesson")}>Read Lesson</button>}
+      {missed > 0 && <a className="text-button" href={`#/practice/${deck.id}`}>Practice {count(missed, "Mistake")}</a>}
+      {deck.lesson && <a className="text-button" href={`#/add/${deck.id}`}>Make New Questions</a>}
     </div>}
+    {deck.questions.length > 10 && <div className="round-choice"><RoundChoice round={state.settings.round} /></div>}
     <section className="sessions glass">
       <h2>Past Sessions</h2>
       {deck.sessions.length

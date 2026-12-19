@@ -18,6 +18,14 @@ function note(pitch: number, after: number, length: number, volume: number, to?:
 /** Gets sound ready during a tap, so it can play later on its own. */
 export const wakeSound = () => { context(); };
 
+/** One short round of beeps, when a focus session changes between study and break. */
+export function chime() {
+  const { sounds, haptics, quiet } = getState().settings;
+  if (quiet) return;
+  if (haptics) navigator.vibrate?.([200, 100, 200]);
+  if (sounds) for (let i = 0; i < 6; i++) note(i % 3 === 2 ? 1318 : 1046, i * 0.22 + (i > 2 ? 0.4 : 0), 0.18, 0.3);
+}
+
 const RING = 20, EVERY = 1.25;
 /**
  * The timer's beep: three short ones, over and over for 20 seconds. They're all planned

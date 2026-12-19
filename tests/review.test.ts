@@ -16,7 +16,7 @@ test("right answers wait longer each time, across a new year, and a miss starts 
   for (let i = 0; i < 6; i++) { review = nextReview(review, true, day, 1); gaps.push(review.due); day = review.due; }
   assert.deepEqual(gaps.slice(0, 3), ["2026-12-31", "2027-01-03", "2027-01-10"]);
   assert.equal(review!.box, 5);
-  assert.deepEqual(nextReview(review, false, day, 2), { box: 0, due: day, at: 2 });
+  assert.deepEqual(nextReview(review, false, day, 2), { box: 0, due: day, at: 2, since: today, left: 2 });
 });
 test("extra practice does not push a question away", () => assert.equal(nextReview(r(2, addDays(today, 3)), true, today, 9).due, addDays(today, 3)));
 test("studies missed, then due, then new, and leaves the rest", () => {
@@ -34,7 +34,7 @@ test("upgrades decks from the first version, keeping progress", () => {
   assert.deepEqual(upgradeDeck(d, 0), d);
 });
 
-const all = (more: Partial<Shared> = {}): Shared => ({ decks: [], deleted: [], profile: { name: "A", goal: 10, changedAt: 0 }, streakDays: [], today, answered: {}, readNotices: [], events: [], removedEvents: [], ...more });
+const all = (more: Partial<Shared> = {}): Shared => ({ decks: [], deleted: [], profile: { name: "A", goal: 10, changedAt: 0 }, streakDays: [], today, answered: {}, readNotices: [], log: {}, events: [], removedEvents: [], ...more });
 test("a backup restores deleted decks once and keeps newer work", () => {
   const file = readBackup(backupText(all({ decks: [deck()], streakDays: ["2026-12-01"], deleted: ["newer"] })))!;
   const now = all({ deleted: ["d"], decks: [deck({ id: "newer" })], answered: { me: 3 } });

@@ -1,14 +1,14 @@
 "use client";
 import { useState } from "react";
-import { days, dayText, eventsOn, reviewsOn } from "@/lib/calendar/calendar";
+import { days, dayText, eventsOn } from "@/lib/calendar/calendar";
 import { niceDay, type State } from "@/lib/decks/store";
 import { Buddy } from "../shared/icons";
-import { DayList, type Actions } from "./DayItems";
+import { DayList, workText, type Actions } from "./DayItems";
 
 /** Only the days with something on them, from "date" on. */
 export function ScheduleView({ state, date, actions }: { state: State; date: string; actions: Actions }) {
   const [length, setLength] = useState(60);
-  const busy = days(date, length).filter((day) => eventsOn(state.events, day).length || reviewsOn(state.decks, day, state.today).length);
+  const busy = days(date, length).filter((day) => eventsOn(state.events, day).length || workText(state, day));
   return (
     <div className="schedule glass">
       {busy.map((day) => (

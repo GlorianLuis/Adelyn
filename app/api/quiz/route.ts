@@ -1,5 +1,6 @@
 import { extractText, getDocumentProxy, inspectPages } from "unpdf";
 import { gateState } from "@/lib/gate/pass";
+import { isBadKey, isLimit, keyFrom } from "@/lib/quiz/access";
 import { coverLesson, uncovered } from "@/lib/quiz/cover";
 import { readPictures, reviewQuestions, writeQuestions, type Attachment, type Caller } from "@/lib/quiz/gemini";
 import type { Progress, QuizLine } from "@/lib/quiz/progress";
@@ -10,12 +11,6 @@ export const maxDuration = 300;
 const MAX_TEXT = 100_000;
 const fail = (error: string, status = 400) => Response.json({ error }, { status });
 const TOO_LONG = "This lesson is too long. Split it into smaller parts.";
-const isLimit = (error: unknown) => (error as { status?: number })?.status === 429;
-
-const isBadKey = (error: unknown) => {
-  const { status, message = "" } = (error ?? {}) as { status?: number; message?: string };
-  return status === 401 || status === 403 || (status === 400 && /api.?key/i.test(message));
-};
 const attach = async (file: File): Promise<Attachment> => ({ data: Buffer.from(await file.arrayBuffer()).toString("base64"), mimeType: file.type });
 
 /** A PDF's normal text is read exactly, right here. "pages" are the ones with pictures big enough to hold something. */
@@ -29,9 +24,7 @@ async function readPdf(file: File) {
 
 export async function POST(request: Request) {
   if ((await gateState()) !== "open") return fail("Please sign in again.", 401);
-  // A key pasted in the app wins over the one set on the server.
-  const pasted = request.headers.get("x-gemini-key") ?? "";
-  const apiKey = /^[\w.-]{20,200}$/.test(pasted) ? pasted : process.env.GEMINI_API_KEY;
+  const apiKey = keyFrom(request);
   if (!apiKey) return Response.json({ error: "Add your Gemini key first.", needsKey: true }, { status: 400 });
 
   const form = await request.formData().catch(() => null);

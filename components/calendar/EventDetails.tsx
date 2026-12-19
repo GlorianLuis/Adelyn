@@ -2,21 +2,24 @@
 import { useState } from "react";
 import { dayText, KINDS, REPEATS, timeText } from "@/lib/calendar/calendar";
 import type { CalendarEvent } from "@/lib/calendar/types";
-import type { Deck } from "@/lib/decks/store";
+import { planOf, studyLink, untilText } from "@/lib/decks/plan";
+import type { State } from "@/lib/decks/store";
 import { Dialog } from "../shared/Dialog";
 
 const long = (day: string) => dayText(day, { weekday: "long", month: "long", day: "numeric" });
 
 type Props = {
-  event: CalendarEvent; day: string; deck?: Deck; onClose: () => void;
+  state: State; event: CalendarEvent; day: string; onClose: () => void;
   /** "one" means only this day of a repeating event. */
   onEdit: (one: boolean) => void; onDelete: (one: boolean) => void;
 };
 
 /** What an event says, for the day it was opened on. */
-export function EventDetails({ event, day, deck, onEdit, onDelete, onClose }: Props) {
+export function EventDetails({ state, event, day, onEdit, onDelete, onClose }: Props) {
   const [asking, setAsking] = useState<"edit" | "delete">();
   const repeats = event.repeat !== "none";
+  const deck = state.decks.find((d) => d.id === event.deckId), found = deck && planOf(state, deck.id);
+  const plan = found?.event.id === event.id && found.day === day ? found : undefined;
 
   if (asking) {
     const word = asking === "edit" ? "Edit" : "Delete", act = asking === "edit" ? onEdit : onDelete;
@@ -39,7 +42,8 @@ export function EventDetails({ event, day, deck, onEdit, onDelete, onClose }: Pr
         <p className="muted">{event.start ? `${timeText(event.start)} to ${timeText(event.end)}` : "All day"}</p>
         {repeats && <p className="muted">{REPEATS.find((r) => r.value === event.repeat)?.label}{event.until && `, until ${dayText(event.until, { month: "long", day: "numeric", year: "numeric" })}`}</p>}
         {event.note && <p className="event-note">{event.note}</p>}
-        {deck && <a className="secondary event-deck" href={`#/study/${deck.id}`}>Study {deck.name}</a>}
+        {plan && <p>This exam is {untilText(day, state.today)}. {plan.today ? `Today’s part is ${plan.today} of the ${deck!.questions.length} questions.` : "Today’s part is done."}</p>}
+        {deck && <a className="secondary event-deck" href={studyLink(state, deck)}>Study {deck.name}</a>}
       </div>
       <div className="dialog-actions">
         <button className="text-button card-delete" onClick={() => setAsking("delete")}>Delete</button>

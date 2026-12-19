@@ -1,5 +1,6 @@
 import { isEvent } from "../calendar/calendar.ts";
 import type { CalendarEvent } from "../calendar/types.ts";
+import { isLog, joinLogs } from "../decks/log.ts";
 import type { Card, Deck, Review, Session, Shared } from "../decks/types.ts";
 
 const union = (a: string[], b: string[]) => [...new Set([...a, ...b])].sort();
@@ -59,15 +60,15 @@ export function merge(a: Shared, b: Shared): Shared {
     deleted, profile, today, answered,
     streakDays: union(union(a.streakDays, b.streakDays), reached),
     readNotices: current.reduce<string[]>((all, s) => union(all, s.readNotices), []),
-    events, removedEvents,
+    log: joinLogs(a.log ?? {}, b.log ?? {}), events, removedEvents,
   };
 }
 
 export const total = (answered: Record<string, number>) => Object.values(answered).reduce((sum, n) => sum + n, 0);
 
 export function shared(s: Shared): Shared {
-  const { decks, deleted, profile, streakDays, today, answered, readNotices, events = [], removedEvents = [] } = s;
-  return { decks, deleted, profile, streakDays, today, answered, readNotices, events, removedEvents };
+  const { decks, deleted, profile, streakDays, today, answered, readNotices, log = {}, events = [], removedEvents = [] } = s;
+  return { decks, deleted, profile, streakDays, today, answered, readNotices, log, events, removedEvents };
 }
 
 /** A shape check, so one bad request or file cannot damage the saved copy. */
@@ -86,5 +87,6 @@ export function isShared(v: unknown): v is Shared {
     && /^\d{4}-\d\d-\d\d$/.test(s.today) && !!s.answered && Object.values(s.answered).every(Number.isFinite)
     && text(s.profile?.name) && Number.isFinite(s.profile.goal) && Number.isFinite(s.profile.changedAt)
     && Array.isArray(s.decks) && s.decks.every(isDeck)
+    && (s.log === undefined || isLog(s.log))
     && (s.events === undefined || (Array.isArray(s.events) && s.events.every(isEvent))) && (s.removedEvents === undefined || texts(s.removedEvents));
 }

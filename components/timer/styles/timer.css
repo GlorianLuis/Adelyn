@@ -12,6 +12,7 @@
 .timer-presets button:hover { background: var(--tint); }
 .timer-presets [aria-pressed="true"] { background: var(--soft); box-shadow: inset 0 0 0 2px var(--brand-deep); }
 .timer-tip { text-align: center; }
+.timer-mode { display: grid; justify-items: center; margin-top: 16px; }
 .timer-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; margin-top: 24px; }
 .timer-actions :is(.primary, .secondary) { padding: 0 22px; }
 
