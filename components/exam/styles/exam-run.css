@@ -1,0 +1,13 @@
+.exam .quiz-top { gap: 12px; }
+.exam .quiz-top button { gap: 4px; }
+.exam-clock { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.exam-clock.soon { color: var(--bad); }
+.answer.picked { background: var(--soft); box-shadow: 0 0 0 2px var(--brand-deep); }
+.exam-move { display: flex; justify-content: center; gap: 12px; margin-top: 32px; }
+.exam-move :disabled { opacity: .45; cursor: default; }
+.exam .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.exam-map { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 8px; max-height: 40dvh; margin: 16px -4px 0; padding: 4px; overflow-y: auto; scrollbar-width: thin; }
+.exam-map button { width: 100%; height: 44px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--field); font-weight: 600; font-variant-numeric: tabular-nums; }
+.exam-map button:hover { background: var(--tint); }
+.exam-map .filled { background: var(--brand); box-shadow: none; color: var(--on-brand); }
+.exam-map [aria-current] { outline: 2px solid var(--brand-text); outline-offset: 2px; }
